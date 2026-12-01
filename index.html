@@ -13,7 +13,7 @@
     .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; }
     .hbtn { padding: 5px 10px; border: none; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; color: #fff; }
     nav { display: flex; background: #1e293b; overflow-x: auto; }
-    nav button { flex: 1; padding: 10px 8px; border: none; background: transparent; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+    nav button { flex: 1; padding: 10px 8px; border: none; background: transparent; color: #94a3b8; font-size: 11.5px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
     nav button.active { color: #fff; border-bottom: 3px solid #22c55e; background: #334155; }
     iframe { flex: 1; width: 100%; border: none; background: #f1f5f9; }
     .overlay { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 16px; }
@@ -84,6 +84,7 @@
             <label class="chk-item"><input type="checkbox" id="accProd" checked> 1. Production &amp; Sorting (production_sorting.html)</label>
             <label class="chk-item"><input type="checkbox" id="accPow" checked> 2. Powder &amp; Glue (powder_glue.html)</label>
             <label class="chk-item"><input type="checkbox" id="accQc" checked> 3. QC Lab Report (qc_lab.html)</label>
+            <label class="chk-item"><input type="checkbox" id="accAtt" checked> 4. Labour Attendance (labour_attendance.html)</label>
           </div>
         </div>
         <button class="btn-full" style="background:#16a34a;" onclick="addUser()">+ Save / Update User</button>
@@ -110,35 +111,32 @@
     <button id="tabProd" onclick="openTab('production_sorting.html', this)">1. Production &amp; Sorting</button>
     <button id="tabPow" onclick="openTab('powder_glue.html', this)">2. Powder &amp; Glue</button>
     <button id="tabQc" onclick="openTab('qc_lab.html', this)">3. QC Lab Report</button>
+    <button id="tabAtt" onclick="openTab('labour_attendance.html', this)">4. Labour Attendance</button>
   </nav>
 
   <iframe id="erp-frame" src="" onload="applyPermissions()"></iframe>
 
   <script>
-   const USERS_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX2VycF91c2Vycy5qc29u");
-
-
+    const USERS_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX2VycF91c2Vycy5qc29u");
     const LOCAL_USERS_KEY = "kmi_erp_users_cache";
     const SAVED_CRED_KEY = "kmi_erp_saved_login";
     const ACTIVE_SESSION_KEY = "kmi_erp_active_user";
 
-    let usersList = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[{"u":"admin","p":"kmi786","r":"admin","files":["prod","pow","qc"]}]');
+    let usersList = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[{"u":"admin","p":"kmi786","r":"admin","files":["prod","pow","qc","att"]}]');
     let currentUser = null;
 
-    // Normalize legacy users without files array
     usersList = usersList.map(x => ({
       ...x,
-      files: Array.isArray(x.files) ? x.files : ["prod", "pow", "qc"]
+      files: Array.isArray(x.files) ? x.files : ["prod", "pow", "qc", "att"]
     }));
 
-    // Load latest users list from Firebase Cloud
     fetch(USERS_URL)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
           usersList = data.map(x => ({
             ...x,
-            files: Array.isArray(x.files) ? x.files : ["prod", "pow", "qc"]
+            files: Array.isArray(x.files) ? x.files : ["prod", "pow", "qc", "att"]
           }));
           localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(usersList));
           if (currentUser) {
@@ -162,21 +160,22 @@
 
     function applyUserAccess(found) {
       currentUser = found;
-      const allowed = found.r === "admin" ? ["prod", "pow", "qc"] : (found.files || []);
+      const allowed = found.r === "admin" ? ["prod", "pow", "qc", "att"] : (found.files || []);
 
       const btnProd = document.getElementById("tabProd");
       const btnPow = document.getElementById("tabPow");
       const btnQc = document.getElementById("tabQc");
+      const btnAtt = document.getElementById("tabAtt");
 
       btnProd.style.display = allowed.includes("prod") ? "block" : "none";
       btnPow.style.display = allowed.includes("pow") ? "block" : "none";
       btnQc.style.display = allowed.includes("qc") ? "block" : "none";
+      btnAtt.style.display = allowed.includes("att") ? "block" : "none";
 
       document.getElementById("loginModal").style.display = "none";
       document.getElementById("uBadge").innerText = found.u + " (" + (found.r === "readonly" ? "Read-Only" : found.r.toUpperCase()) + ")";
       document.getElementById("admBtn").style.display = (found.r === "admin") ? "inline-block" : "none";
 
-      // Open first allowed tab automatically
       const frame = document.getElementById("erp-frame");
       document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
 
@@ -189,6 +188,9 @@
       } else if (allowed.includes("qc")) {
         btnQc.classList.add("active");
         if (!frame.src.endsWith("qc_lab.html")) frame.src = "qc_lab.html";
+      } else if (allowed.includes("att")) {
+        btnAtt.classList.add("active");
+        if (!frame.src.endsWith("labour_attendance.html")) frame.src = "labour_attendance.html";
       } else {
         frame.src = "";
         alert("No HTML module is assigned to your account. Please contact Admin.");
@@ -220,7 +222,6 @@
       currentUser = null;
       sessionStorage.removeItem(ACTIVE_SESSION_KEY);
       document.getElementById("erp-frame").src = "";
-      // Keep saved credentials filled in boxes if user had Remember Me checked
       try {
         const saved = JSON.parse(localStorage.getItem(SAVED_CRED_KEY) || "null");
         document.getElementById("lUser").value = saved ? saved.u : "";
@@ -234,10 +235,11 @@
 
     function openTab(page, btn) {
       if (!currentUser) return;
-      const allowed = currentUser.r === "admin" ? ["prod", "pow", "qc"] : (currentUser.files || []);
+      const allowed = currentUser.r === "admin" ? ["prod", "pow", "qc", "att"] : (currentUser.files || []);
       if (page === "production_sorting.html" && !allowed.includes("prod")) return;
       if (page === "powder_glue.html" && !allowed.includes("pow")) return;
       if (page === "qc_lab.html" && !allowed.includes("qc")) return;
+      if (page === "labour_attendance.html" && !allowed.includes("att")) return;
 
       document.getElementById("erp-frame").src = page;
       document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
@@ -271,12 +273,13 @@
       if (document.getElementById("accProd").checked) files.push("prod");
       if (document.getElementById("accPow").checked) files.push("pow");
       if (document.getElementById("accQc").checked) files.push("qc");
+      if (document.getElementById("accAtt").checked) files.push("att");
 
       if (!u || !p) return alert("Enter username and password");
       if (r !== "admin" && files.length === 0) return alert("Select at least one HTML file for this user!");
 
       usersList = usersList.filter(x => x.u.toLowerCase() !== u.toLowerCase());
-      usersList.push({ u, p, r, files: r === "admin" ? ["prod", "pow", "qc"] : files });
+      usersList.push({ u, p, r, files: r === "admin" ? ["prod", "pow", "qc", "att"] : files });
       saveUsersCloud();
       renderUsers();
       document.getElementById("nUser").value = "";
@@ -289,10 +292,11 @@
       document.getElementById("nUser").value = found.u;
       document.getElementById("nPass").value = found.p;
       document.getElementById("nRole").value = found.r;
-      const f = found.files || ["prod", "pow", "qc"];
+      const f = found.files || ["prod", "pow", "qc", "att"];
       document.getElementById("accProd").checked = f.includes("prod");
       document.getElementById("accPow").checked = f.includes("pow");
       document.getElementById("accQc").checked = f.includes("qc");
+      document.getElementById("accAtt").checked = f.includes("att");
     }
 
     function delUser(u) {
@@ -305,9 +309,9 @@
     function renderUsers() {
       const tb = document.getElementById("uTable");
       tb.innerHTML = "";
-      const names = { prod: "1.Prod&Sort", pow: "2.Powder&Glue", qc: "3.QC Lab" };
+      const names = { prod: "1.Prod&Sort", pow: "2.Powder&Glue", qc: "3.QC Lab", att: "4.Attendance" };
       usersList.forEach(x => {
-        const badges = (x.r === "admin" ? ["prod", "pow", "qc"] : (x.files || []))
+        const badges = (x.r === "admin" ? ["prod", "pow", "qc", "att"] : (x.files || []))
           .map(k => `<span class="tag">${names[k] || k}</span>`).join(" ");
         tb.innerHTML += `<tr>
           <td><strong>${x.u}</strong></td>
@@ -322,7 +326,6 @@
       });
     }
 
-    // AUTO-LOGIN ON NEXT OPEN USING SAVED CREDENTIALS
     (function autoLoginBoot() {
       try {
         const saved = JSON.parse(localStorage.getItem(SAVED_CRED_KEY) || "null");
