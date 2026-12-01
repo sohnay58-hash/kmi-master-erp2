@@ -84,7 +84,8 @@
             <label class="chk-item"><input type="checkbox" id="accProd" checked> 1. Production &amp; Sorting (production_sorting.html)</label>
             <label class="chk-item"><input type="checkbox" id="accPow" checked> 2. Powder &amp; Glue (powder_glue.html)</label>
             <label class="chk-item"><input type="checkbox" id="accQc" checked> 3. QC Lab Report (qc_lab.html)</label>
-            <label class="chk-item"><input type="checkbox" id="accAtt" checked> 4. Labour Attendance (labour_attendance.html)</label>
+           <label class="chk-item"><input type="checkbox" id="accAtt" checked> 4. Labour &amp; Production Operating Staff (labour_production_operating_staff.html)</label>
+
           </div>
         </div>
         <button class="btn-full" style="background:#16a34a;" onclick="addUser()">+ Save / Update User</button>
@@ -111,7 +112,8 @@
     <button id="tabProd" onclick="openTab('production_sorting.html', this)">1. Production &amp; Sorting</button>
     <button id="tabPow" onclick="openTab('powder_glue.html', this)">2. Powder &amp; Glue</button>
     <button id="tabQc" onclick="openTab('qc_lab.html', this)">3. QC Lab Report</button>
-    <button id="tabAtt" onclick="openTab('labour_attendance.html', this)">4. Labour Attendance</button>
+    <button id="tabAtt" onclick="openTab('labour_production_operating_staff.html', this)">4. Labour &amp; Production Operating Staff</button>
+
   </nav>
 
   <iframe id="erp-frame" src="" onload="applyPermissions()"></iframe>
@@ -189,9 +191,10 @@
         btnQc.classList.add("active");
         if (!frame.src.endsWith("qc_lab.html")) frame.src = "qc_lab.html";
       } else if (allowed.includes("att")) {
-        btnAtt.classList.add("active");
-        if (!frame.src.endsWith("labour_attendance.html")) frame.src = "labour_attendance.html";
-      } else {
+  btnAtt.classList.add("active");
+  if (!frame.src.endsWith("labour_production_operating_staff.html")) frame.src = "labour_production_operating_staff.html";
+} else {
+
         frame.src = "";
         alert("No HTML module is assigned to your account. Please contact Admin.");
       }
@@ -239,7 +242,8 @@
       if (page === "production_sorting.html" && !allowed.includes("prod")) return;
       if (page === "powder_glue.html" && !allowed.includes("pow")) return;
       if (page === "qc_lab.html" && !allowed.includes("qc")) return;
-      if (page === "labour_attendance.html" && !allowed.includes("att")) return;
+      if (page === "labour_production_operating_staff.html" && !allowed.includes("att")) return;
+
 
       document.getElementById("erp-frame").src = page;
       document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
