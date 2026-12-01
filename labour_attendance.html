@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KMI MDF-1 Labour Attendance ERP</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+  html, body { margin: 0; padding: 0; width: 100%; background: #cbd5e1; color: #000000; }
+  body { padding: 8px; padding-bottom: 75px; }
+  .wrap { width: 100%; max-width: 480px; margin: 0 auto; }
+
+  /* High-Contrast Executive Header */
+  .hdr {
+    background: linear-gradient(135deg, #090d16, #0f172a);
+    color: #ffffff;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    border-left: 5px solid #22c55e;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+  }
+  .hdr h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
+  .hdr small { color: #94a3b8; font-size: 10.5px; display: block; margin-top: 3px; }
+
+  /* High-Contrast Cards */
+  .card {
+    background: #ffffff;
+    border: 2px solid #0f172a;
+    border-radius: 10px;
+    padding: 9px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+  }
+  .card h2 {
+    margin: 0 0 8px 0;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #000000;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Shift Dashboard Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+  .kpi-card {
+    background: #ffffff;
+    border: 2px solid #0f172a;
+    border-radius: 10px;
+    padding: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+  }
+  .kpi-card.sh-a { border-top: 5px solid #2563eb; }
+  .kpi-card.sh-b { border-top: 5px solid #7c3aed; }
+  .kpi-card.sh-g { border-top: 5px solid #0d9488; }
+  .kpi-card.sh-tot { border-top: 5px solid #16a34a; background: #f8fafc; }
+  .kpi-title { font-size: 11px; font-weight: 800; color: #0f172a; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .kpi-row { font-size: 10.5px; font-weight: 700; display: flex; justify-content: space-between; padding: 1.5px 0; border-bottom: 1px dashed #e2e8f0; }
+  .kpi-row:last-child { border-bottom: none; }
+  .pill { padding: 1px 6px; border-radius: 8px; font-size: 10px; font-weight: 800; }
+  .p-green { background: #dcfce7; color: #166534; }
+  .p-red { background: #fee2e2; color: #991b1b; }
+  .p-amber { background: #fef3c7; color: #92400e; }
+  .p-blue { background: #dbeafe; color: #1e40af; }
+
+  /* Controls & Inputs */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+  label { display: block; font-size: 9.5px; font-weight: 800; color: #0f172a; margin-bottom: 2px; }
+  input, select {
+    width: 100%;
+    height: 31px;
+    padding: 4px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1.5px solid #0f172a;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #000000;
+  }
+  input:focus, select:focus { outline: none; border-color: #0284c7; background: #e0f2fe; }
+
+  .btn {
+    padding: 7px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 6px;
+    border: 1.5px solid #000000;
+    cursor: pointer;
+    color: #ffffff;
+    text-align: center;
+  }
+  .btn-dark { background: #0f172a; }
+  .btn-blue { background: #0284c7; }
+  .btn-green { background: #16a34a; }
+  .btn-red { background: #dc2626; }
+  .btn-wa { background: #25D366; }
+
+  /* Shift Filter Tabs */
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
+  .tab-btn {
+    padding: 7px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    border: 1.5px solid #0f172a;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #0f172a;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #0f172a; color: #ffffff; border-color: #22c55e; }
+
+  /* Employee Attendance List Cards */
+  .emp-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px;
+    border: 1.5px solid #334155;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: #ffffff;
+  }
+  .emp-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid #22c55e;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .emp-info { min-width: 0; }
+  .emp-name { font-size: 12px; font-weight: 800; color: #000000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .emp-meta { font-size: 10px; font-weight: 700; color: #475569; }
+
+  /* P / A / L Toggle Buttons */
+  .att-btns { display: flex; gap: 4px; flex-shrink: 0; }
+  .att-b {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1.5px solid #0f172a;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .att-b.act-P { background: #16a34a; color: #ffffff; border-color: #000000; }
+  .att-b.act-A { background: #dc2626; color: #ffffff; border-color: #000000; }
+  .att-b.act-L { background: #d97706; color: #ffffff; border-color: #000000; }
+
+  /* Profile Modal */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 10px;
+  }
+  .modal-box {
+    background: #ffffff;
+    width: 100%;
+    max-width: 460px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    border: 2px solid #000000;
+    padding: 12px;
+  }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 6px; }
+  .cal-day {
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    padding: 3px 1px;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 800;
+  }
+
+  /* Print View (Full Page, No Scroll, Clean Table) */
+  #printArea { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 8mm; }
+    body { background: #ffffff !important; padding: 0 !important; }
+    .wrap, .modal, #cloud-sync-bar { display: none !important; }
+    #printArea { display: block !important; width: 100% !important; color: #000000 !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 10px; margin-top: 6px; }
+    th, td { border: 1px solid #000000; padding: 4px; text-align: left; }
+    th { background: #e2e8f0 !important; font-weight: 800; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- Header -->
+  <div class="hdr">
+    <h1>👷 KMI MDF-1 — Labour Attendance &amp; Strength ERP</h1>
+    <small>Shift A &amp; B Strength • Absent / Vacant Tracking • Employee Profiles &amp; Monthly Records</small>
+  </div>
+
+  <!-- Date & Required Strength Settings -->
+  <div class="card">
+    <h2>📅 Date &amp; Shift Required Strength <span id="topDateLabel" style="color:#0284c7;"></span></h2>
+    <div class="g2" style="margin-bottom:6px;">
+      <div>
+        <label>Attendance Date</label>
+        <input type="date" id="attDate" onchange="renderAll()">
+      </div>
+      <div>
+        <label>Quick Action</label>
+        <button type="button" class="btn btn-green" style="width:100%; height:31px;" onclick="markAllPresent()">✔ Mark Visible Present (P)</button>
+      </div>
+    </div>
+    <div class="g3">
+      <div>
+        <label>Req. Shift A</label>
+        <input type="number" id="reqA" value="29" min="0" onchange="saveReqStrength()">
+      </div>
+      <div>
+        <label>Req. Shift B</label>
+        <input type="number" id="reqB" value="29" min="0" onchange="saveReqStrength()">
+      </div>
+      <div>
+        <label>Req. General</label>
+        <input type="number" id="reqG" value="2" min="0" onchange="saveReqStrength()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Front Dashboard: Shift A, Shift B, General & Overall Strength -->
+  <div class="kpi-grid">
+    <div class="kpi-card sh-a">
+      <div class="kpi-title"><span>🔵 SHIFT A</span><span id="dashA_req">Req: 29</span></div>
+      <div class="kpi-row"><span>Active Strength:</span><strong id="dashA_act">0</strong></div>
+      <div class="kpi-row"><span>Present (P):</span><span class="pill p-green" id="dashA_p">0</span></div>
+      <div class="kpi-row"><span>Absent (A) / Leave:</span><span class="pill p-red" id="dashA_a">0</span></div>
+      <div class="kpi-row"><span>Vacant Positions:</span><span class="pill p-amber" id="dashA_v">0</span></div>
+    </div>
+
+    <div class="kpi-card sh-b">
+      <div class="kpi-title"><span>🟣 SHIFT B</span><span id="dashB_req">Req: 29</span></div>
+      <div class="kpi-row"><span>Active Strength:</span><strong id="dashB_act">0</strong></div>
+      <div class="kpi-row"><span>Present (P):</span><span class="pill p-green" id="dashB_p">0</span></div>
+      <div class="kpi-row"><span>Absent (A) / Leave:</span><span class="pill p-red" id="dashB_a">0</span></div>
+      <div class="kpi-row"><span>Vacant Positions:</span><span class="pill p-amber" id="dashB_v">0</span></div>
+    </div>
+
+    <div class="kpi-card sh-g">
+      <div class="kpi-title"><span>🟢 GENERAL SHIFT</span><span id="dashG_req">Req: 2</span></div>
+      <div class="kpi-row"><span>Active Strength:</span><strong id="dashG_act">0</strong></div>
+      <div class="kpi-row"><span>Present (P):</span><span class="pill p-green" id="dashG_p">0</span></div>
+      <div class="kpi-row"><span>Absent (A) / Leave:</span><span class="pill p-red" id="dashG_a">0</span></div>
+      <div class="kpi-row"><span>Vacant Positions:</span><span class="pill p-amber" id="dashG_v">0</span></div>
+    </div>
+
+    <div class="kpi-card sh-tot">
+      <div class="kpi-title"><span>🏭 TOTAL PLANT</span><span id="dashT_req">Req: 60</span></div>
+      <div class="kpi-row"><span>Total Active:</span><strong id="dashT_act">0</strong></div>
+      <div class="kpi-row"><span>Total Present:</span><span class="pill p-green" id="dashT_p">0</span></div>
+      <div class="kpi-row"><span>Total Absent/L:</span><span class="pill p-red" id="dashT_a">0</span></div>
+      <div class="kpi-row"><span>Total Vacant:</span><span class="pill p-amber" id="dashT_v">0</span></div>
+    </div>
+  </div>
+
+  <!-- Search, Add Employee & Shift Print / PDF / WhatsApp Bar -->
+  <div class="card">
+    <h2>🔍 Search, Print Shift Report &amp; Add Worker</h2>
+    <div class="g2" style="margin-bottom:6px;">
+      <div>
+        <label>Search Name / Code / Section</label>
+        <input type="text" id="searchBox" placeholder="e.g. Aftab, 354, Boiler..." oninput="renderList()">
+      </div>
+      <div>
+        <label>Select Shift for Print / PDF</label>
+        <select id="printShiftSel">
+          <option value="A">Shift A Only</option>
+          <option value="B">Shift B Only</option>
+          <option value="General">General Shift Only</option>
+          <option value="ALL">All Shifts Combined</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="g3" style="margin-bottom:6px;">
+      <button type="button" class="btn btn-dark" onclick="printShiftReport('PRINT')">🖨 Print Shift</button>
+      <button type="button" class="btn btn-red" onclick="printShiftReport('PDF')">📄 Save PDF</button>
+      <button type="button" class="btn btn-wa" onclick="shareWhatsApp()">📲 WhatsApp</button>
+    </div>
+
+    <div class="g2">
+      <button type="button" class="btn btn-blue" onclick="openAddModal()">+ Add New Employee</button>
+      <button type="button" class="btn btn-dark" onclick="exportMonthlyCSV()">📥 Export Month CSV</button>
+    </div>
+  </div>
+
+  <!-- Shift Tabs & Attendance List -->
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="setShiftTab('ALL', this)">All (<span id="cntAll">0</span>)</button>
+    <button type="button" class="tab-btn" onclick="setShiftTab('A', this)">Shift A (<span id="cntA">0</span>)</button>
+    <button type="button" class="tab-btn" onclick="setShiftTab('B', this)">Shift B (<span id="cntB">0</span>)</button>
+    <button type="button" class="tab-btn" onclick="setShiftTab('General', this)">Gen (<span id="cntG">0</span>)</button>
+  </div>
+
+  <div id="empListContainer"></div>
+</div>
+
+<!-- EMPLOYEE PROFILE & MONTHLY RECORD MODAL -->
+<div id="profileModal" class="modal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:8px;">
+      <strong style="font-size:14px;" id="profTitle">Employee Profile</strong>
+      <button type="button" class="btn btn-red" style="padding:4px 8px;" onclick="closeModal('profileModal')">✕ Close</button>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+      <div class="avatar" id="profAvatar" style="width:64px; height:64px; font-size:20px;"></div>
+      <div style="flex:1;">
+        <label>Upload / Change Picture</label>
+        <input type="file" id="profPhotoInput" accept="image/*" style="height:auto; padding:4px;" onchange="handlePhotoUpload(event)">
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:6px;">
+      <div>
+        <label>Employee Name</label>
+        <input type="text" id="profName">
+      </div>
+      <div>
+        <label>Employee Code</label>
+        <input type="text" id="profCode">
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:8px;">
+      <div>
+        <label>Assigned Shift</label>
+        <select id="profShift">
+          <option value="A">Shift A</option>
+          <option value="B">Shift B</option>
+          <option value="General">General</option>
+        </select>
+      </div>
+      <div>
+        <label>Section / Department</label>
+        <input type="text" id="profSection" list="secSuggestions">
+        <datalist id="secSuggestions">
+          <option value="Sorting Grading Stamp">
+          <option value="Defibrator">
+          <option value="Board Cooler">
+          <option value="Hydraulic Room">
+          <option value="Powder">
+          <option value="Farming Section">
+          <option value="Sanding">
+          <option value="Boiler">
+          <option value="Boiler (Supervisor)">
+          <option value="Production Hall Cleaning">
+        </datalist>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:10px;">
+      <button type="button" class="btn btn-green" onclick="saveEmployeeProfile()">💾 Save Profile Changes</button>
+      <button type="button" class="btn btn-red" onclick="deleteEmployee()">🗑 Remove Employee</button>
+    </div>
+
+    <!-- Monthly Record Summary inside Profile -->
+    <div style="background:#f8fafc; border:1.5px solid #0f172a; border-radius:8px; padding:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="font-size:11.5px;">📊 Monthly Attendance Record</strong>
+        <input type="month" id="profMonth" style="width:130px; height:26px; font-size:11px;" onchange="renderProfileCalendar()">
+      </div>
+      <div class="g3" style="text-align:center; margin-bottom:6px;">
+        <div class="pill p-green" style="padding:4px;">Present: <strong id="profTotP">0</strong></div>
+        <div class="pill p-red" style="padding:4px;">Absent: <strong id="profTotA">0</strong></div>
+        <div class="pill p-amber" style="padding:4px;">Leaves: <strong id="profTotL">0</strong></div>
+      </div>
+      <div id="profCalGrid" class="cal-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT / PDF REPORT AREA -->
+<div id="printArea"></div>
+
+<!-- CLOUD SYNC STATUS BAR -->
+<div id="cloud-sync-bar" style="position:fixed; bottom:10px; right:10px; background:#0f172a; color:#fff; padding:6px 12px; border-radius:8px; font-size:12px; z-index:9999; display:flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(0,0,0,0.3);">
+  <span id="cloud-dot" style="height:9px; width:9px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
+  <span id="cloud-status">Connecting Cloud...</span>
+  <button type="button" onclick="pushToCloud()" style="background:#0284c7; color:#fff; border:none; border-radius:4px; padding:2px 6px; font-size:10px; font-weight:800; cursor:pointer;">🔄 Sync</button>
+</div>
+<script>
+  const STORAGE_KEY = "kmi_labour_att_v1";
+  const CLOUD_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX2xhYm91cl9hdHRlbmRhbmNlLmpzb24=");
+
+  const DEFAULT_EMPLOYEES = [
+    { id: "e1", name: "Aftab Amaan", section: "Sorting Grading Stamp", shift: "B", code: "354", photo: "" },
+    { id: "e2", name: "Kaleem Ullah", section: "Defibrator", shift: "B", code: "981", photo: "" },
+    { id: "e3", name: "Muhammad Ismail", section: "Defibrator", shift: "B", code: "3215", photo: "" },
+    { id: "e4", name: "Saleem", section: "Board Cooler", shift: "B", code: "2267", photo: "" },
+    { id: "e5", name: "Abdul Maalik", section: "Board Cooler", shift: "B", code: "1381", photo: "" },
+    { id: "e6", name: "Naqeeb", section: "Board Cooler", shift: "B", code: "3206", photo: "" },
+    { id: "e7", name: "Muhammad Kashif", section: "Hydraulic Room", shift: "B", code: "3365", photo: "" },
+    { id: "e8", name: "Murtaza", section: "Board Cooler", shift: "B", code: "345", photo: "" },
+    { id: "e9", name: "Bilal", section: "Powder", shift: "B", code: "3175", photo: "" },
+    { id: "e10", name: "Muhammad Asif", section: "Farming Section", shift: "B", code: "337", photo: "" },
+    { id: "e11", name: "Khalid Hussain", section: "Farming Section", shift: "B", code: "362", photo: "" },
+    { id: "e12", name: "Habib Ullah", section: "Farming Section", shift: "B", code: "1823", photo: "" },
+    { id: "e13", name: "Junaid", section: "Sanding", shift: "B", code: "3575", photo: "" },
+    { id: "e14", name: "Ameer Muhammad", section: "Sanding", shift: "B", code: "1061", photo: "" },
+    { id: "e15", name: "Faisal Rizwan", section: "Sanding", shift: "B", code: "349", photo: "" },
+    { id: "e16", name: "Saqlain", section: "Sanding", shift: "B", code: "3191", photo: "" },
+    { id: "e17", name: "Hassan Muawaiya", section: "Boiler (Supervisor)", shift: "B", code: "3164", photo: "" },
+    { id: "e18", name: "Ansar Abbas", section: "Boiler", shift: "B", code: "2323", photo: "" },
+    { id: "e19", name: "Safdar", section: "Boiler", shift: "B", code: "3070", photo: "" },
+    { id: "e20", name: "Rehmat Ullah", section: "Boiler", shift: "B", code: "317", photo: "" },
+    { id: "e21", name: "Muhammad Talha", section: "Boiler", shift: "B", code: "3351", photo: "" },
+    { id: "e22", name: "Junaid", section: "Boiler", shift: "B", code: "3195", photo: "" },
+    { id: "e23", name: "Qamar Zaman", section: "Boiler", shift: "B", code: "3567", photo: "" },
+    { id: "e24", name: "Ramzan (Sorting Alt)", section: "Production Hall Cleaning", shift: "B", code: "3184", photo: "" },
+    { id: "e25", name: "Muhammad Ramzan", section: "Production Hall Cleaning", shift: "B", code: "3008", photo: "" },
+    { id: "e26", name: "Muhammad Naseem", section: "Powder", shift: "B", code: "3568", photo: "" },
+    { id: "e27", name: "Uzair Akbar", section: "Powder", shift: "B", code: "3589", photo: "" },
+    { id: "e28", name: "Hassan Iqbal", section: "Production Hall Cleaning", shift: "A", code: "3007", photo: "" },
+    { id: "e29", name: "Hasnain", section: "Defibrator", shift: "A", code: "2916", photo: "" },
+    { id: "e30", name: "Abdul Sattar", section: "Defibrator", shift: "A", code: "334", photo: "" },
+    { id: "e31", name: "Fiaz Ahmad", section: "Farming Section", shift: "A", code: "3200", photo: "" },
+    { id: "e32", name: "Usama", section: "Farming Section", shift: "A", code: "3159", photo: "" },
+    { id: "e33", name: "Ismail", section: "Farming Section", shift: "A", code: "315", photo: "" },
+    { id: "e34", name: "Safdar", section: "Hydraulic Room", shift: "A", code: "3182", photo: "" },
+    { id: "e35", name: "Zia Ullah", section: "Board Cooler", shift: "A", code: "3201", photo: "" },
+    { id: "e36", name: "Adam Khan", section: "Board Cooler", shift: "A", code: "2507", photo: "" },
+    { id: "e37", name: "Mubashar", section: "Board Cooler", shift: "A", code: "3202", photo: "" },
+    { id: "e38", name: "Ameer Muwaiya", section: "Board Cooler", shift: "A", code: "3180", photo: "" },
+    { id: "e39", name: "Saif Ullah", section: "Sanding", shift: "A", code: "330", photo: "" },
+    { id: "e40", name: "Abar Hiyat", section: "Sanding", shift: "A", code: "534", photo: "" },
+    { id: "e41", name: "Asad Ullah", section: "Sanding", shift: "A", code: "1514", photo: "" },
+    { id: "e42", name: "Inaam Ullah", section: "Sanding", shift: "A", code: "3313", photo: "" },
+    { id: "e43", name: "Muneer Shah", section: "Sanding", shift: "A", code: "357", photo: "" },
+    { id: "e44", name: "Farooq Hussain", section: "Sorting Grading Stamp", shift: "A", code: "3186", photo: "" },
+    { id: "e45", name: "Hafeez Ullah", section: "Boiler", shift: "A", code: "316", photo: "" },
+    { id: "e46", name: "Amir", section: "Boiler", shift: "A", code: "3156", photo: "" },
+    { id: "e47", name: "Jahageer", section: "Boiler", shift: "A", code: "353", photo: "" },
+    { id: "e48", name: "Ayoub", section: "Boiler", shift: "A", code: "3157", photo: "" },
+    { id: "e49", name: "Mehrban", section: "Boiler", shift: "A", code: "3187", photo: "" },
+    { id: "e50", name: "Ehsaan Qadir", section: "Boiler", shift: "A", code: "3302", photo: "" },
+    { id: "e51", name: "Shahmeer", section: "Powder", shift: "A", code: "3542", photo: "" },
+    { id: "e52", name: "Ghulam Fareed", section: "Powder", shift: "A", code: "3318", photo: "" },
+    { id: "e53", name: "Iqbal", section: "Powder", shift: "A", code: "3223", photo: "" },
+    { id: "e54", name: "Saqlain", section: "Powder", shift: "A", code: "2613", photo: "" },
+    { id: "e55", name: "Abdulshakoor", section: "Production Hall Cleaning", shift: "General", code: "327", photo: "" },
+    { id: "e56", name: "Irshad Hussain", section: "Production Hall Cleaning", shift: "General", code: "3162", photo: "" },
+    { id: "e57", name: "Adnan", section: "Production Hall Cleaning", shift: "A", code: "3598", photo: "" },
+    { id: "e58", name: "Saddique", section: "Production Hall Cleaning", shift: "A", code: "3590", photo: "" },
+    { id: "e59", name: "Asif", section: "Boiler", shift: "A", code: "3158", photo: "" }
+  ];
+
+  let appState = {
+    req: { A: 29, B: 29, General: 2 },
+    employees: DEFAULT_EMPLOYEES,
+    attendance: {} // { "2026-12-02": { "e1": "P", "e2": "A" } }
+  };
+
+  let activeShiftTab = "ALL";
+  let editingEmpId = null;
+
+  function init() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.employees) && parsed.employees.length > 0) {
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("attDate").value = today;
+    document.getElementById("profMonth").value = today.slice(0, 7);
+    document.getElementById("reqA").value = appState.req.A ?? 29;
+    document.getElementById("reqB").value = appState.req.B ?? 29;
+    document.getElementById("reqG").value = appState.req.General ?? 2;
+
+    renderAll();
+    pullFromCloud();
+  }
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    pushToCloud();
+  }
+
+  function pullFromCloud() {
+    const txt = document.getElementById("cloud-status");
+    const dot = document.getElementById("cloud-dot");
+    fetch(CLOUD_URL)
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(data => {
+        if (data && Array.isArray(data.employees) && data.employees.length > 0) {
+          appState = { ...appState, ...data };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          document.getElementById("reqA").value = appState.req.A ?? 29;
+          document.getElementById("reqB").value = appState.req.B ?? 29;
+          document.getElementById("reqG").value = appState.req.General ?? 2;
+          renderAll();
+        } else {
+          pushToCloud();
+        }
+        txt.innerText = "Attendance Cloud Synced";
+        dot.style.background = "#22c55e";
+      })
+      .catch(err => {
+        txt.innerText = "Offline (" + err.message + ")";
+        dot.style.background = "#ef4444";
+      });
+  }
+
+  function pushToCloud() {
+    const txt = document.getElementById("cloud-status");
+    const dot = document.getElementById("cloud-dot");
+    txt.innerText = "Saving...";
+    fetch(CLOUD_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(appState)
+    })
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      txt.innerText = "Saved to Cloud";
+      dot.style.background = "#22c55e";
+    })
+    .catch(err => {
+      txt.innerText = "Offline (" + err.message + ")";
+      dot.style.background = "#ef4444";
+    });
+  }
+
+  function saveReqStrength() {
+    appState.req.A = parseInt(document.getElementById("reqA").value) || 0;
+    appState.req.B = parseInt(document.getElementById("reqB").value) || 0;
+    appState.req.General = parseInt(document.getElementById("reqG").value) || 0;
+    persist();
+    renderDashboard();
+  }
+  function setShiftTab(sh, btn) {
+    activeShiftTab = sh;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderList();
+  }
+
+  function setAttendance(empId, status) {
+    const dt = document.getElementById("attDate").value;
+    if (!dt) return alert("Please select a date first.");
+    if (!appState.attendance[dt]) appState.attendance[dt] = {};
+    if (appState.attendance[dt][empId] === status) {
+      delete appState.attendance[dt][empId];
+    } else {
+      appState.attendance[dt][empId] = status;
+    }
+    persist();
+    renderAll();
+  }
+
+  function markAllPresent() {
+    const dt = document.getElementById("attDate").value;
+    if (!dt) return;
+    if (!appState.attendance[dt]) appState.attendance[dt] = {};
+    const q = document.getElementById("searchBox").value.trim().toLowerCase();
+    appState.employees.forEach(e => {
+      if (activeShiftTab !== "ALL" && e.shift !== activeShiftTab) return;
+      if (q && !(`${e.name} ${e.code} ${e.section}`).toLowerCase().includes(q)) return;
+      if (!appState.attendance[dt][e.id]) appState.attendance[dt][e.id] = "P";
+    });
+    persist();
+    renderAll();
+  }
+
+  function renderDashboard() {
+    const dt = document.getElementById("attDate").value;
+    document.getElementById("topDateLabel").innerText = dt;
+    const dayLog = appState.attendance[dt] || {};
+
+    const calcShift = (sh, reqVal) => {
+      const list = appState.employees.filter(e => e.shift === sh);
+      let p = 0, a = 0, l = 0;
+      list.forEach(e => {
+        const st = dayLog[e.id];
+        if (st === "P") p++;
+        else if (st === "A") a++;
+        else if (st === "L") l++;
+      });
+      const vacant = Math.max(0, reqVal - list.length);
+      return { active: list.length, p, a, l, vacant, req: reqVal };
+    };
+
+    const sA = calcShift("A", appState.req.A ?? 29);
+    const sB = calcShift("B", appState.req.B ?? 29);
+    const sG = calcShift("General", appState.req.General ?? 2);
+
+    document.getElementById("dashA_req").innerText = "Req: " + sA.req;
+    document.getElementById("dashA_act").innerText = sA.active;
+    document.getElementById("dashA_p").innerText = sA.p;
+    document.getElementById("dashA_a").innerText = `${sA.a} A / ${sA.l} L`;
+    document.getElementById("dashA_v").innerText = sA.vacant;
+
+    document.getElementById("dashB_req").innerText = "Req: " + sB.req;
+    document.getElementById("dashB_act").innerText = sB.active;
+    document.getElementById("dashB_p").innerText = sB.p;
+    document.getElementById("dashB_a").innerText = `${sB.a} A / ${sB.l} L`;
+    document.getElementById("dashB_v").innerText = sB.vacant;
+
+    document.getElementById("dashG_req").innerText = "Req: " + sG.req;
+    document.getElementById("dashG_act").innerText = sG.active;
+    document.getElementById("dashG_p").innerText = sG.p;
+    document.getElementById("dashG_a").innerText = `${sG.a} A / ${sG.l} L`;
+    document.getElementById("dashG_v").innerText = sG.vacant;
+
+    const totReq = sA.req + sB.req + sG.req;
+    const totAct = sA.active + sB.active + sG.active;
+    const totP = sA.p + sB.p + sG.p;
+    const totAL = (sA.a + sB.a + sG.a) + (sA.l + sB.l + sG.l);
+    const totVac = sA.vacant + sB.vacant + sG.vacant;
+
+    document.getElementById("dashT_req").innerText = "Req: " + totReq;
+    document.getElementById("dashT_act").innerText = totAct;
+    document.getElementById("dashT_p").innerText = totP;
+    document.getElementById("dashT_a").innerText = totAL;
+    document.getElementById("dashT_v").innerText = totVac;
+
+    document.getElementById("cntAll").innerText = totAct;
+    document.getElementById("cntA").innerText = sA.active;
+    document.getElementById("cntB").innerText = sB.active;
+    document.getElementById("cntG").innerText = sG.active;
+  }
+
+  function renderList() {
+    const dt = document.getElementById("attDate").value;
+    const dayLog = appState.attendance[dt] || {};
+    const q = document.getElementById("searchBox").value.trim().toLowerCase();
+    const box = document.getElementById("empListContainer");
+
+    const filtered = appState.employees.filter(e => {
+      if (activeShiftTab !== "ALL" && e.shift !== activeShiftTab) return false;
+      if (q && !(`${e.name} ${e.code} ${e.section}`).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      box.innerHTML = `<div class="card" style="text-align:center; color:#475569; font-weight:700;">No employee matched your search/filter.</div>`;
+      return;
+    }
+
+    box.innerHTML = filtered.map(e => {
+      const st = dayLog[e.id] || "";
+      const initials = (e.name || "?").split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
+      const avHTML = e.photo ? `<img src="${e.photo}" alt="">` : initials;
+      return `
+        <div class="emp-item">
+          <div class="emp-left" onclick="openProfile('${e.id}')">
+            <div class="avatar">${avHTML}</div>
+            <div class="emp-info">
+              <div class="emp-name">${e.name} <span style="color:#0284c7;">(#${e.code})</span></div>
+              <div class="emp-meta">Shift ${e.shift} • ${e.section}</div>
+            </div>
+          </div>
+          <div class="att-btns">
+            <button type="button" class="att-b ${st === 'P' ? 'act-P' : ''}" onclick="setAttendance('${e.id}', 'P')">P</button>
+            <button type="button" class="att-b ${st === 'A' ? 'act-A' : ''}" onclick="setAttendance('${e.id}', 'A')">A</button>
+            <button type="button" class="att-b ${st === 'L' ? 'act-L' : ''}" onclick="setAttendance('${e.id}', 'L')">L</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openProfile(id) {
+    const e = appState.employees.find(x => x.id === id);
+    if (!e) return;
+    editingEmpId = id;
+    document.getElementById("profTitle").innerText = "👤 Profile: " + e.name;
+    document.getElementById("profName").value = e.name;
+    document.getElementById("profCode").value = e.code;
+    document.getElementById("profShift").value = e.shift;
+    document.getElementById("profSection").value = e.section;
+    document.getElementById("profPhotoInput").value = "";
+
+    const initials = (e.name || "?").split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
+    document.getElementById("profAvatar").innerHTML = e.photo ? `<img src="${e.photo}" alt="">` : initials;
+
+    renderProfileCalendar();
+    document.getElementById("profileModal").style.display = "flex";
+  }
+
+  function openAddModal() {
+    const newId = "emp_" + Date.now();
+    appState.employees.unshift({
+      id: newId,
+      name: "New Worker",
+      code: String(Math.floor(1000 + Math.random() * 9000)),
+      shift: activeShiftTab === "ALL" ? "A" : activeShiftTab,
+      section: "Production Hall Cleaning",
+      photo: ""
+    });
+    persist();
+    renderAll();
+    openProfile(newId);
+  }
+
+  function handlePhotoUpload(ev) {
+    const file = ev.target.files[0];
+    if (!file || !editingEmpId) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const size = 140;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, size, size);
+        const compressed = canvas.toDataURL("image/jpeg", 0.75);
+        const emp = appState.employees.find(x => x.id === editingEmpId);
+        if (emp) {
+          emp.photo = compressed;
+          document.getElementById("profAvatar").innerHTML = `<img src="${compressed}" alt="">`;
+          persist();
+          renderList();
+        }
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveEmployeeProfile() {
+    const emp = appState.employees.find(x => x.id === editingEmpId);
+    if (!emp) return;
+    emp.name = document.getElementById("profName").value.trim() || emp.name;
+    emp.code = document.getElementById("profCode").value.trim() || emp.code;
+    emp.shift = document.getElementById("profShift").value;
+    emp.section = document.getElementById("profSection").value.trim() || emp.section;
+    persist();
+    renderAll();
+    closeModal("profileModal");
+  }
+
+  function deleteEmployee() {
+    if (!confirm("Remove this employee from active list?")) return;
+    appState.employees = appState.employees.filter(x => x.id !== editingEmpId);
+    persist();
+    renderAll();
+    closeModal("profileModal");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = "none";
+  }
+
+  function renderProfileCalendar() {
+    if (!editingEmpId) return;
+    const month = document.getElementById("profMonth").value;
+    if (!month) return;
+    const [yr, mo] = month.split("-").map(Number);
+    const daysInMonth = new Date(yr, mo, 0).getDate();
+
+    let totP = 0, totA = 0, totL = 0;
+    let html = "";
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${month}-${String(d).padStart(2, "0")}`;
+      const st = (appState.attendance[dateStr] && appState.attendance[dateStr][editingEmpId]) || "-";
+      let bg = "#ffffff", col = "#475569";
+      if (st === "P") { totP++; bg = "#dcfce7"; col = "#166534"; }
+      else if (st === "A") { totA++; bg = "#fee2e2"; col = "#991b1b"; }
+      else if (st === "L") { totL++; bg = "#fef3c7"; col = "#92400e"; }
+      html += `<div class="cal-day" style="background:${bg}; color:${col};"><div>${d}</div><div>${st}</div></div>`;
+    }
+    document.getElementById("profTotP").innerText = totP;
+    document.getElementById("profTotA").innerText = totA;
+    document.getElementById("profTotL").innerText = totL;
+    document.getElementById("profCalGrid").innerHTML = html;
+  }
+
+  function printShiftReport(mode) {
+    const dt = document.getElementById("attDate").value;
+    const sh = document.getElementById("printShiftSel").value;
+    const dayLog = appState.attendance[dt] || {};
+
+    const shiftsToPrint = sh === "ALL" ? ["A", "B", "General"] : [sh];
+    let sectionsHTML = "";
+
+    shiftsToPrint.forEach(s => {
+      const reqVal = appState.req[s] ?? 0;
+      const list = appState.employees.filter(e => e.shift === s);
+      let pCount = 0, aCount = 0, lCount = 0;
+      const rows = list.map((e, idx) => {
+        const st = dayLog[e.id] || "Not Marked";
+        if (st === "P") pCount++;
+        else if (st === "A") aCount++;
+        else if (st === "L") lCount++;
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><strong>${e.code}</strong></td>
+          <td>${e.name}</td>
+          <td>${e.section}</td>
+          <td><strong>${st === 'P' ? 'PRESENT' : st === 'A' ? 'ABSENT' : st === 'L' ? 'LEAVE' : '-'}</strong></td>
+        </tr>`;
+      }).join("");
+
+      const vacant = Math.max(0, reqVal - list.length);
+      sectionsHTML += `
+        <div style="margin-bottom:14px; page-break-inside:avoid;">
+          <h3 style="margin:0 0 4px 0; background:#0f172a; color:#fff; padding:5px 8px;">
+            SHIFT ${s.toUpperCase()} — Required: ${reqVal} | Active: ${list.length} | Present: ${pCount} | Absent: ${aCount} | Leave: ${lCount} | Vacant: ${vacant}
+          </h3>
+          <table>
+            <thead><tr><th style="width:35px;">#</th><th style="width:65px;">Code</th><th>Employee Name</th><th>Section</th><th style="width:85px;">Status</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="5">No employees in this shift.</td></tr>'}</tbody>
+          </table>
+        </div>
+      `;
+    });
+
+    document.getElementById("printArea").innerHTML = `
+      <div style="border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:10px;">
+        <h2 style="margin:0;">KMI MDF-1 BOARD PLANT — DAILY LABOUR ATTENDANCE REPORT</h2>
+        <div style="font-size:11px; margin-top:2px;">Date: <strong>${dt}</strong> | Shift Filter: <strong>${sh}</strong> | Printed: ${new Date().toLocaleString()}</div>
+      </div>
+      ${sectionsHTML}
+    `;
+
+    const oldTitle = document.title;
+    if (mode === "PDF") document.title = `KMI_Attendance_Shift_${sh}_${dt}`;
+    window.print();
+    setTimeout(() => { document.title = oldTitle; }, 1000);
+  }
+
+  function shareWhatsApp() {
+    const dt = document.getElementById("attDate").value;
+    const msg = `*👷 KMI MDF-1 LABOUR ATTENDANCE (${dt})*\n\n` +
+                `*🔵 SHIFT A (Req: ${document.getElementById("reqA").value})*\n` +
+                `• Active: ${document.getElementById("dashA_act").innerText} | Present: *${document.getElementById("dashA_p").innerText}*\n` +
+                `• Absent/Leave: *${document.getElementById("dashA_a").innerText}* | Vacant: *${document.getElementById("dashA_v").innerText}*\n\n` +
+                `*🟣 SHIFT B (Req: ${document.getElementById("reqB").value})*\n` +
+                `• Active: ${document.getElementById("dashB_act").innerText} | Present: *${document.getElementById("dashB_p").innerText}*\n` +
+                `• Absent/Leave: *${document.getElementById("dashB_a").innerText}* | Vacant: *${document.getElementById("dashB_v").innerText}*\n\n` +
+                `*🟢 GENERAL (Req: ${document.getElementById("reqG").value})*\n` +
+                `• Active: ${document.getElementById("dashG_act").innerText} | Present: *${document.getElementById("dashG_p").innerText}* | Vacant: *${document.getElementById("dashG_v").innerText}*\n\n` +
+                `*🏭 TOTAL PLANT:* Present *${document.getElementById("dashT_p").innerText}* / Req *${document.getElementById("dashT_req").innerText.replace("Req: ","")}* (Vacant: *${document.getElementById("dashT_v").innerText}*)`;
+    window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+  }
+
+  function exportMonthlyCSV() {
+    const dt = document.getElementById("attDate").value;
+    const month = dt.slice(0, 7);
+    const [yr, mo] = month.split("-").map(Number);
+    const days = new Date(yr, mo, 0).getDate();
+
+    let headers = ["Code", "Name", "Shift", "Section", "Total_P", "Total_A", "Total_L"];
+    for (let d = 1; d <= days; d++) headers.push(`${month}-${String(d).padStart(2, "0")}`);
+
+    const lines = [headers.join(",")];
+    appState.employees.forEach(e => {
+      let p = 0, a = 0, l = 0;
+      const dayCells = [];
+      for (let d = 1; d <= days; d++) {
+        const dStr = `${month}-${String(d).padStart(2, "0")}`;
+        const st = (appState.attendance[dStr] && appState.attendance[dStr][e.id]) || "";
+        if (st === "P") p++;
+        else if (st === "A") a++;
+        else if (st === "L") l++;
+        dayCells.push(st);
+      }
+      lines.push([`"${e.code}"`, `"${e.name}"`, `"${e.shift}"`, `"${e.section}"`, p, a, l, ...dayCells].join(","));
+    });
+
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `KMI_Labour_Attendance_${month}.csv`;
+    a.click();
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderList();
+  }
+
+  init();
+</script>
+</body>
+</html>
