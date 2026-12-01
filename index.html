@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KMI Production Master ERP</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { display: flex; flex-direction: column; height: 100vh; background: #0f172a; overflow: hidden; }
+    header { background: #0f172a; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; gap: 8px; flex-wrap: wrap; }
+    header h1 { font-size: 14px; font-weight: 700; }
+    .hdr-right { display: flex; align-items: center; gap: 6px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 12px; background: #1e293b; color: #38bdf8; border: 1px solid #334155; }
+    .hbtn { padding: 5px 10px; border: none; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; color: #fff; }
+    nav { display: flex; background: #1e293b; overflow-x: auto; }
+    nav button { flex: 1; padding: 10px 8px; border: none; background: transparent; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+    nav button.active { color: #fff; border-bottom: 3px solid #22c55e; background: #334155; }
+    iframe { flex: 1; width: 100%; border: none; background: #f1f5f9; }
+    /* Login & Admin Modal */
+    .overlay { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 16px; }
+    .box { background: #fff; width: 100%; max-width: 440px; border-radius: 10px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    .box h2 { font-size: 18px; color: #0f172a; margin-bottom: 4px; }
+    .box p { font-size: 12px; color: #64748b; margin-bottom: 14px; }
+    .fld { margin-bottom: 10px; }
+    .fld label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+    .fld input, .fld select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    .btn-full { width: 100%; padding: 10px; background: #0284c7; color: #fff; border: none; border-radius: 6px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; }
+    th { background: #f8fafc; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginModal" class="overlay">
+    <div class="box">
+      <h2>🔐 KMI Production ERP Login</h2>
+      <p>Enter your authorized username and password to continue</p>
+      <div class="fld"><label>Username</label><input type="text" id="lUser" placeholder="Enter username"></div>
+      <div class="fld"><label>Password</label><input type="password" id="lPass" placeholder="Enter password"></div>
+      <div id="lErr" style="color:#dc2626; font-size:12px; margin-bottom:8px; display:none;">Invalid username or password!</div>
+      <button class="btn-full" onclick="doLogin()">Login to ERP</button>
+    </div>
+  </div>
+
+  <!-- ADMIN USER CONTROL PANEL -->
+  <div id="adminModal" class="overlay" style="background:rgba(15,23,42,0.85); display:none;">
+    <div class="box" style="max-width:520px; max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2>⚙️ Admin User & Permission Control</h2>
+        <button class="hbtn" style="background:#dc2626;" onclick="document.getElementById('adminModal').style.display='none'">Close</button>
+      </div>
+      <div style="background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #cbd5e1; margin-bottom:12px;">
+        <div class="fld"><label>New Username</label><input type="text" id="nUser" placeholder="e.g. sohail"></div>
+        <div class="fld"><label>Password</label><input type="text" id="nPass" placeholder="e.g. 1234"></div>
+        <div class="fld"><label>Access Role / Permission</label>
+          <select id="nRole">
+            <option value="input">Data Input & Reports (Full Entry)</option>
+            <option value="readonly">Read-Only Reports (View Only)</option>
+            <option value="admin">Admin (Full Control + Manage Users)</option>
+          </select>
+        </div>
+        <button class="btn-full" style="background:#16a34a;" onclick="addUser()">+ Add / Update User</button>
+      </div>
+      <table>
+        <thead><tr><th>User</th><th>Pass</th><th>Permission</th><th>Action</th></tr></thead>
+        <tbody id="uTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MAIN ERP HEADER & MENU -->
+  <header>
+    <h1>🏭 KMI Board Plant — Master ERP</h1>
+    <div class="hdr-right">
+      <span id="uBadge" class="badge">Guest</span>
+      <button id="admBtn" class="hbtn" style="background:#0284c7; display:none;" onclick="openAdmin()">⚙️ Admin Users</button>
+      <button class="hbtn" style="background:#dc2626;" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="openTab('production_sorting.html', this)">1. Production & Sorting</button>
+    <button onclick="openTab('powder_glue.html', this)">2. Powder & Glue</button>
+    <button onclick="openTab('qc_lab.html', this)">3. QC Lab Report</button>
+  </nav>
+
+  <iframe id="erp-frame" src="" onload="applyPermissions()"></iframe>
+
+  <script>
+    const USERS_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX2VycF91c2Vycy5qc29u");
+    let usersList = [{ u: "admin", p: "kmi786", r: "admin" }];
+    let currentUser = null;
+
+    // Load users from Firebase Cloud
+    fetch(USERS_URL).then(r => r.json()).then(data => {
+      if (Array.isArray(data) && data.length > 0) {
+        usersList = data;
+      } else {
+        saveUsersCloud();
+      }
+    }).catch(() => {});
+
+    function saveUsersCloud() {
+      fetch(USERS_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(usersList)
+      });
+    }
+
+    function doLogin() {
+      const u = document.getElementById("lUser").value.trim().toLowerCase();
+      const p = document.getElementById("lPass").value.trim();
+      const found = usersList.find(x => x.u.toLowerCase() === u && x.p === p);
+      if (!found) {
+        document.getElementById("lErr").style.display = "block";
+        return;
+      }
+      document.getElementById("lErr").style.display = "none";
+      currentUser = found;
+      document.getElementById("loginModal").style.display = "none";
+      document.getElementById("uBadge").innerText = found.u + " (" + (found.r === "readonly" ? "Read-Only" : found.r.toUpperCase()) + ")";
+      document.getElementById("admBtn").style.display = (found.r === "admin") ? "inline-block" : "none";
+      document.getElementById("erp-frame").src = "production_sorting.html";
+    }
+
+    function doLogout() {
+      currentUser = null;
+      document.getElementById("erp-frame").src = "";
+      document.getElementById("lUser").value = "";
+      document.getElementById("lPass").value = "";
+      document.getElementById("loginModal").style.display = "flex";
+    }
+
+    function openTab(page, btn) {
+      document.getElementById("erp-frame").src = page;
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    // Enforce Read-Only Mode inside active ERP iframe
+    function applyPermissions() {
+      if (!currentUser || currentUser.r !== "readonly") return;
+      try {
+        const doc = document.getElementById("erp-frame").contentDocument;
+        if (!doc) return;
+        const style = doc.createElement("style");
+        style.innerHTML = `
+          input, select, textarea { pointer-events: none !important; background: #f8fafc !important; }
+          button { display: none !important; }
+          .no-print button { display: none !important; }
+        `;
+        doc.head.appendChild(style);
+      } catch (e) {}
+    }
+
+    function openAdmin() {
+      renderUsers();
+      document.getElementById("adminModal").style.display = "flex";
+    }
+
+    function addUser() {
+      const u = document.getElementById("nUser").value.trim();
+      const p = document.getElementById("nPass").value.trim();
+      const r = document.getElementById("nRole").value;
+      if (!u || !p) return alert("Enter username and password");
+      usersList = usersList.filter(x => x.u.toLowerCase() !== u.toLowerCase());
+      usersList.push({ u, p, r });
+      saveUsersCloud();
+      renderUsers();
+      document.getElementById("nUser").value = "";
+      document.getElementById("nPass").value = "";
+    }
+
+    function delUser(u) {
+      if (u.toLowerCase() === "admin") return alert("Main admin cannot be deleted");
+      usersList = usersList.filter(x => x.u !== u);
+      saveUsersCloud();
+      renderUsers();
+    }
+
+    function renderUsers() {
+      const tb = document.getElementById("uTable");
+      tb.innerHTML = "";
+      usersList.forEach(x => {
+        tb.innerHTML += `<tr><td>${x.u}</td><td>${x.p}</td><td>${x.r}</td><td><button class="hbtn" style="background:#dc2626;" onclick="delUser('${x.u}')">Del</button></td></tr>`;
+      });
+    }
+  </script>
+</body>
+</html>

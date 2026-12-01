@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<!-- saved from url=(0066)file:///C:/Users/QCLAB-PC01/Downloads/Board_Manufacturing_ERP.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board Manufacturing ERP — Powder &amp; Glue Consumption</title>
+  input[type="month"], #monthFilter, #filterMonth {
+    background: #ffffff !important; color: #000000 !important; border: 2px solid #22c55e !important;
+    font-weight: 800 !important; font-size: 13px !important; height: 34px !important; padding: 4px 8px !important;
+    display: inline-block !important; width: auto !important; min-width: 150px !important;
+  }
+
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+  html, body { margin: 0; padding: 0; width: 100%; background: #cbd5e1; color: #000000; }
+  body { padding: 6px; padding-bottom: 65px; }
+
+  .container, .wrap, main, header, section, .card, .panel, .box {
+    max-width: 480px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* High-Contrast Executive Header */
+  header, .header, .top-bar {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+    margin-bottom: 8px !important;
+    border-left: 5px solid #22c55e !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2) !important;
+  }
+  h1 { font-size: 15px !important; font-weight: 800 !important; color: #ffffff !important; margin: 0 0 2px 0 !important; }
+  h2 { font-size: 13px !important; font-weight: 800 !important; color: #000000 !important; border-bottom: 2px solid #0f172a !important; padding-bottom: 4px !important; margin: 0 0 8px 0 !important; width: 100% !important; }
+  h3 { font-size: 12px !important; font-weight: 800 !important; color: #0f172a !important; margin: 0 0 6px 0 !important; }
+
+  /* 2x2 Stylish High-Contrast KPI Summary Cards (Powder 1, Powder 2, Overall, Wood) */
+  .stats-grid, .kpi-grid, .cards, [class*="stat"], [class*="kpi"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+  }
+  .stats-grid > div, .kpi-grid > div, .cards > div, [class*="stat"] > div {
+    background: #ffffff !important;
+    border: 2px solid #0f172a !important;
+    border-radius: 10px !important;
+    padding: 9px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    line-height: 1.45 !important;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.14) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+  /* Color-coded top accent borders for each of the 4 KPI cards */
+  .stats-grid > div:nth-child(1), .kpi-grid > div:nth-child(1), .cards > div:nth-child(1) { border-top: 5px solid #2563eb !important; }
+  .stats-grid > div:nth-child(2), .kpi-grid > div:nth-child(2), .cards > div:nth-child(2) { border-top: 5px solid #7c3aed !important; }
+  .stats-grid > div:nth-child(3), .kpi-grid > div:nth-child(3), .cards > div:nth-child(3) { border-top: 5px solid #0d9488 !important; }
+  .stats-grid > div:nth-child(4), .kpi-grid > div:nth-child(4), .cards > div:nth-child(4) { border-top: 5px solid #d97706 !important; }
+
+  /* Clean internal layout inside KPI cards (Overrides 3-col rule) */
+  .stats-grid > div div, .kpi-grid > div div, .cards > div div {
+    display: block !important;
+    background: transparent !important;
+    padding: 1px 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  .stats-grid strong, .kpi-grid strong, .cards strong {
+    color: #000000 !important;
+    font-weight: 800 !important;
+  }
+
+    /* 2 Cells Side-by-Side for Daily Production & Consumption Entry */
+  .card form > div:not([class*="shift"]):not([class*="thick"]):not([class*="total"]),
+  .form-grid, .input-grid, .entry-grid, .row,
+  [style*="grid-template-columns"]:not(.stats-grid):not(.kpi-grid):not(.cards) {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px !important;
+  }
+
+  /* 3 Cells Per Row for Plant Standard Parameters */
+  .params, .param-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 5px !important;
+  }
+
+  /* Day & Night Shift Thickness Rows Side-by-Side (Thickness | Presses | Boards | X) */
+  [class*="thick-row"], [id*="Rows"] > div, [id*="rows"] > div {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr 32px !important;
+    gap: 4px !important;
+    align-items: center !important;
+    margin-bottom: 4px !important;
+  }
+
+  /* High-Contrast White Cards */
+  .card, .panel, .section, fieldset, .form-box {
+    background: #ffffff !important;
+    border: 2px solid #334155 !important;
+    border-radius: 10px !important;
+    padding: 8px !important;
+    margin-bottom: 8px !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1) !important;
+  }
+
+  /* Compact Labels & Narrower Inputs */
+  label { display: block !important; font-size: 9.5px !important; font-weight: 800 !important; color: #000000 !important; margin-bottom: 2px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  input, select, textarea {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 29px !important;
+    padding: 2px 5px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    border: 1.5px solid #0f172a !important;
+    border-radius: 5px !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  input:focus, select:focus { outline: none !important; border-color: #0284c7 !important; background: #e0f2fe !important; }
+
+  /* High-Contrast Buttons */
+  button, .btn {
+    min-height: 30px !important;
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    border-radius: 5px !important;
+    border: 1.5px solid #000000 !important;
+  }
+
+  /* High-Contrast Dark Header Tables */
+  table { width: 100% !important; border-collapse: collapse !important; font-size: 10.5px !important; font-weight: 700 !important; background: #ffffff !important; color: #000000 !important; }
+  th, td { border: 1.5px solid #334155 !important; padding: 4px 3px !important; text-align: center !important; white-space: nowrap !important; color: #000000 !important; }
+  th { background: #000000 !important; color: #ffffff !important; font-weight: 800 !important; font-size: 10px !important; }
+  td input { height: 25px !important; min-width: 44px !important; padding: 1px 3px !important; font-size: 11.5px !important; font-weight: 800 !important; }
+
+  @media print {
+    .no-print, #cloud-sync-bar, button { display: none !important; }
+    body { background: #ffffff !important; padding: 0 !important; }
+    .container, .wrap, .card, table { max-width: 100% !important; }
+    th { background: #e2e8f0 !important; color: #000000 !important; }
+  }
+</style>
+
+
+
+
+</head>
+<script>
+window.addEventListener("load", function() {
+  setTimeout(function() {
+    const monthInput = document.querySelector('input[type="month"]');
+    const headerBox = document.querySelector('header, .header, .top-bar') || document.body;
+
+    // 1. Collect all saved months automatically from localStorage data
+    const monthSet = new Set(["2026-11", "2026-12"]);
+    for (let i = 0; i < localStorage.length; i++) {
+      const raw = localStorage.getItem(localStorage.key(i)) || "";
+      const matches = raw.match(/20\d{2}-\d{2}/g);
+      if (matches) matches.forEach(m => monthSet.add(m));
+    }
+    const sortedMonths = Array.from(monthSet).sort().reverse();
+
+    // 2. Create a bold, clearly visible "Select Month" bar right at the top
+    const bar = document.createElement("div");
+    bar.style.cssText = "background:#ffffff;border:2px solid #0f172a;border-radius:8px;padding:8px 10px;margin:0 auto 8px auto;max-width:480px;display:flex;align-items:center;justify-content:space-between;gap:8px;";
+    bar.innerHTML = `<span style="font-size:12px;font-weight:800;color:#000;">📅 Select Month:</span>`;
+
+    const sel = document.createElement("select");
+    sel.id = "kmiMonthDropdown";
+    sel.style.cssText = "flex:1;height:34px;background:#fef08a;color:#000;border:2px solid #0f172a;border-radius:6px;padding:4px 8px;font-weight:800;font-size:13px;width:auto!important;";
+
+    let opts = `<option value="ALL">All Months (Day 1 to Last)</option>`;
+    sortedMonths.forEach(m => {
+      opts += `<option value="${m}">${m}</option>`;
+    });
+    sel.innerHTML = opts;
+    bar.appendChild(sel);
+
+    headerBox.parentNode.insertBefore(bar, headerBox.nextSibling);
+
+    // 3. Filter both the ERP's internal month input AND visible table rows
+    function filterByMonth(val) {
+      if (monthInput) {
+        if (val === "ALL") {
+          monthInput.value = "";
+        } else {
+          monthInput.value = val;
+        }
+        monthInput.dispatchEvent(new Event("change", { bubbles: true }));
+        monthInput.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+
+      // Also filter summary & stock table rows directly so "ALL" or any month always shows exact rows
+      setTimeout(() => {
+        document.querySelectorAll("table tbody tr").forEach(tr => {
+          const txt = tr.innerText || "";
+          if (!/20\d{2}-\d{2}-\d{2}/.test(txt)) return;
+          if (val === "ALL" || txt.includes(val)) {
+            tr.style.display = "";
+          } else {
+            tr.style.display = "none";
+          }
+        });
+      }, 100);
+    }
+
+    sel.addEventListener("change", function() {
+      filterByMonth(this.value);
+    });
+
+    // Default to November 2026 if December has 0 entries, else ALL
+    const hasDec = (localStorage.getItem("kmi_board_erp_data") || "").includes("2026-12");
+    sel.value = hasDec ? "ALL" : "2026-11";
+    filterByMonth(sel.value);
+  }, 500);
+});
+</script>
+
+
+<body>
+
+<header class="no-print">
+  <div class="brand">🏭 BOARD MANUFACTURING ERP — Powder, Water &amp; Glue Consumption</div>
+  <div class="badge-status">● Offline Local Database • Auto-Saved</div>
+</header>
+
+<div class="container">
+  <!-- Print Header -->
+  <div class="print-only-header">
+    <h2 style="margin:0;">BOARD MANUFACTURING PLANT — DATE-WISE PRODUCTION &amp; CONSUMPTION SUMMARY</h2>
+    <div id="printMeta" style="font-size:11px; color:#334155; margin-top:3px;">Report Period: 2026-11 | Powder 1 Balance: 0 Bags | Powder 2 Balance: 0 Bags | Printed: 11/30/2026</div>
+  </div>
+
+  <!-- Top Controls -->
+  <div class="top-bar no-print">
+    <div>
+      <h1>Powder Consumption &amp; Board Production Analysis</h1>
+      <div class="subtitle">Separate Powder 1 &amp; 2 Inventory • Shift Water Mixing (L/min) • Multi-Thickness Costing</div>
+    </div>
+    <div class="toolbar">
+      <label style="font-size:0.83rem; font-weight:700;">Filter Month:
+        <input type="month" id="filterMonth">
+      </label>
+      <button onclick="exportCSV()">Export Monthly CSV</button>
+      <button onclick="backupJSON()">Backup (.json)</button>
+      <button onclick="document.getElementById('restoreFile').click()">Restore (.json)</button>
+      <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreJSON(event)">
+      <button class="btn-primary" onclick="window.print()">🖨 Print Date-Wise Summary</button>
+    </div>
+  </div>
+
+  <!-- Plant Parameters -->
+  <div class="card no-print">
+    <h2>⚙️ Plant Standard Parameters</h2>
+    <div class="settings-grid">
+      <div class="field">
+        <label>Powder Bag Wt (kg)</label>
+        <input type="number" id="cfgBagWt" step="0.1" value="25" onchange="saveConfig()">
+      </div>
+      <div class="field">
+        <label>Boards / Press</label>
+        <input type="number" id="cfgBoardsPerPress" step="1" value="25" onchange="saveConfig()">
+      </div>
+      <div class="field">
+        <label>Powder Min (kg/bd)</label>
+        <input type="number" id="cfgPowMin" step="0.05" value="3.5" onchange="saveConfig()">
+      </div>
+      <div class="field">
+        <label>Powder Max (kg/bd)</label>
+        <input type="number" id="cfgPowMax" step="0.05" value="4.0" onchange="saveConfig()">
+      </div>
+      <div class="field">
+        <label>Glue Min (kg/bd)</label>
+        <input type="number" id="cfgGlueMin" step="0.05" value="4.5" onchange="saveConfig()">
+      </div>
+      <div class="field">
+        <label>Glue Max (kg/bd)</label>
+        <input type="number" id="cfgGlueMax" step="0.05" value="4.9" onchange="saveConfig()">
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP DASHBOARD: Separate Powder 1 & Powder 2 Consumption + Balanced Bags -->
+  <div class="kpi-grid">
+    <!-- Powder No 1 Card -->
+    <div class="kpi-card p1">
+      <div class="kpi-title">🔵 Powder No 1 — Consumption &amp; Stock</div>
+      <div class="kpi-main" id="kpiP1Consumed">1200 Bags (60.00 T)</div>
+      <div class="kpi-sub">
+        <span>Avg / Board: <strong id="kpiP1Avg">2.94 kg</strong> <span id="kpiP1Badge" class="pill"><span class="pill pill-warn">LOW</span></span></span>
+        <span>Total Received (All-Time): <strong id="kpiP1Rec">1200 Bags</strong></span>
+        <span>Total Used (All-Time): <strong id="kpiP1UsedAll">1200 Bags</strong></span>
+        <span style="font-size:0.92rem; color:#1e3a8a;"><strong>Balanced Bags in Stock: <span id="kpiP1Bal">0</span> Bags</strong></span>
+      </div>
+    </div>
+
+    <!-- Powder No 2 Card -->
+    <div class="kpi-card p2">
+      <div class="kpi-title">🟣 Powder No 2 — Consumption &amp; Stock</div>
+      <div class="kpi-main" id="kpiP2Consumed">380 Bags (19.00 T)</div>
+      <div class="kpi-sub">
+        <span>Avg / Board: <strong id="kpiP2Avg">3.73 kg</strong> <span id="kpiP2Badge" class="pill"><span class="pill pill-ok">ON TARGET</span></span></span>
+        <span>Total Received (All-Time): <strong id="kpiP2Rec">380 Bags</strong></span>
+        <span>Total Used (All-Time): <strong id="kpiP2UsedAll">380 Bags</strong></span>
+        <span style="font-size:0.92rem; color:#4c1d95;"><strong>Balanced Bags in Stock: <span id="kpiP2Bal">0</span> Bags</strong></span>
+      </div>
+    </div>
+
+    <!-- Combined Powder & Glue Card -->
+    <div class="kpi-card glue">
+      <div class="kpi-title">🧪 Overall Powder &amp; Glue (Filtered Month)</div>
+      <div class="kpi-main" id="kpiTotalPow">3.10 kg / bd</div>
+      <div class="kpi-sub">
+        <span>Total Powder Used: <strong id="kpiAllPowTons">79.00 Tons (1580 Bags)</strong></span>
+        <span>Avg Glue / Board: <strong id="kpiGlueAvg">4.85 kg</strong> <span id="kpiGlueBadge" class="pill"><span class="pill pill-ok">ON TARGET</span></span></span>
+        <span>Total Glue Used: <strong id="kpiGlueTons">123.66 Tons</strong></span>
+      </div>
+    </div>
+
+    <!-- Wood & Water Summary Card -->
+    <div class="kpi-card wood">
+      <div class="kpi-title">🪵 Wood &amp; Water Mixing Summary</div>
+      <div class="kpi-main" id="kpiWoodAvg">35.96 kg / bd</div>
+      <div class="kpi-sub">
+        <span>Total Boards Produced: <strong id="kpiTotalBoards">25,500</strong></span>
+        <span>Total Derived Wood: <strong id="kpiWoodTons">916.99 Tons</strong></span>
+        <span>Avg Water Mixing: <strong id="kpiWaterAvg">10.8 L/min</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY RECEIPT INPUT SECTION -->
+  <div class="card no-print">
+    <h2>📦 Powder Inventory — Bags Received Entry</h2>
+    <div class="inv-layout">
+      <div>
+        <div class="inv-form">
+          <div class="field">
+            <label>Receive Date *</label>
+            <input type="date" id="invDate">
+          </div>
+          <div class="field">
+            <label>Select Powder *</label>
+            <select id="invPowderType">
+              <option value="Powder No 1">Powder No 1</option>
+              <option value="Powder No 2">Powder No 2</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Bags Received *</label>
+            <input type="number" id="invBags" min="1" step="1" placeholder="e.g. 200">
+          </div>
+          <div class="field">
+            <label>Remarks / GRN</label>
+            <input type="text" id="invNote" placeholder="Optional note">
+          </div>
+          <button class="btn-teal" onclick="addInventoryReceipt()">+ Add Stock</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Recent Powder Stock Receipts</div>
+        <div class="table-wrap" style="max-height:150px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Powder</th>
+                <th>Bags Received</th>
+                <th>Weight (Tons)</th>
+                <th>Note</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="invTableBody">
+      <tr>
+        <td>2026-11-26</td>
+        <td><span class="tag-p1">Powder No 1</span></td>
+        <td><strong>1000</strong></td>
+        <td>50.00 T</td>
+        <td class="text-left">-</td>
+        <td><button class="btn-danger" style="padding:3px 8px;" onclick="deleteInventory('1795991079705')">Del</button></td>
+      </tr>
+    
+      <tr>
+        <td>2026-11-23</td>
+        <td><span class="tag-p2">Powder No 2</span></td>
+        <td><strong>380</strong></td>
+        <td>19.00 T</td>
+        <td class="text-left">from store</td>
+        <td><button class="btn-danger" style="padding:3px 8px;" onclick="deleteInventory('1795992341728')">Del</button></td>
+      </tr>
+    
+      <tr>
+        <td>2026-11-12</td>
+        <td><span class="tag-p1">Powder No 1</span></td>
+        <td><strong>200</strong></td>
+        <td>10.00 T</td>
+        <td class="text-left">-</td>
+        <td><button class="btn-danger" style="padding:3px 8px;" onclick="deleteInventory('1795991132057')">Del</button></td>
+      </tr>
+    </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY PRODUCTION & SHIFT CONSUMPTION ENTRY -->
+  <div class="card no-print">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0;" id="formHeading">📝 Daily Production &amp; Shift Consumption Entry</h2>
+      <button id="btnCancelEdit" style="display:none;" onclick="resetProdForm()">Cancel Edit</button>
+    </div>
+
+    <div class="entry-grid">
+      <div class="field">
+        <label>Production Date *</label>
+        <input type="date" id="prodDate">
+      </div>
+      <div class="field">
+        <label>Powder Description *</label>
+        <select id="prodPowderType" onchange="updateLivePreview()">
+          <option value="Powder No 1">Powder No 1</option>
+          <option value="Powder No 2">Powder No 2</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Cake Weight / Board (kg) *</label>
+        <input type="number" id="cakeWt" step="0.01" placeholder="e.g. 28.5" oninput="updateLivePreview()">
+      </div>
+      <div class="field">
+        <label>Day Powder Bags *</label>
+        <input type="number" id="dayBags" step="0.5" placeholder="0" oninput="updateLivePreview()">
+      </div>
+      <div class="field">
+        <label>Night Powder Bags *</label>
+        <input type="number" id="nightBags" step="0.5" placeholder="0" oninput="updateLivePreview()">
+      </div>
+      <div class="field">
+        <label>Day Water Mixing (Liters/min) *</label>
+        <input type="number" id="dayWater" step="0.1" placeholder="e.g. 12.5" oninput="updateLivePreview()">
+      </div>
+      <div class="field">
+        <label>Night Water Mixing (Liters/min) *</label>
+        <input type="number" id="nightWater" step="0.1" placeholder="e.g. 12.0" oninput="updateLivePreview()">
+      </div>
+      <div class="field">
+        <label>Day Glue Avg / Board (kg) *</label>
+        <input type="number" id="dayGlue" step="0.01" placeholder="e.g. 4.65" oninput="updateLivePreview()">
+      </div>
+      <div class="field">
+        <label>Night Glue Avg / Board (kg) *</label>
+        <input type="number" id="nightGlue" step="0.01" placeholder="e.g. 4.70" oninput="updateLivePreview()">
+      </div>
+    </div>
+
+    <div class="shifts-wrap">
+      <!-- Day Shift Thicknesses -->
+      <div class="shift-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>☀️ Day Shift Production Thicknesses</strong>
+          <button type="button" onclick="addThickRow('day')">+ Add Thickness</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr 32px; gap:8px; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:4px;">
+          <span>Thickness (mm)</span><span>Press Count</span><span>Boards (Auto)</span><span></span>
+        </div>
+        <div id="dayThickContainer"><div class="thick-row">
+      <input type="number" step="0.1" class="t-mm" placeholder="mm" value="" oninput="updateLivePreview()">
+      <input type="number" step="1" class="t-press" placeholder="Presses" value="" oninput="updateLivePreview()">
+      <input type="text" class="t-boards" readonly="" value="0">
+      <button type="button" class="btn-danger" style="padding:6px 9px;" onclick="this.parentElement.remove(); updateLivePreview();">×</button>
+    </div></div>
+        <div style="font-size:0.84rem; font-weight:700; margin-top:6px;" id="dayShiftSummary">Day Total: 0 Presses • 0 Boards</div>
+      </div>
+
+      <!-- Night Shift Thicknesses -->
+      <div class="shift-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>🌙 Night Shift Production Thicknesses</strong>
+          <button type="button" onclick="addThickRow('night')">+ Add Thickness</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr 32px; gap:8px; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:4px;">
+          <span>Thickness (mm)</span><span>Press Count</span><span>Boards (Auto)</span><span></span>
+        </div>
+        <div id="nightThickContainer"><div class="thick-row">
+      <input type="number" step="0.1" class="t-mm" placeholder="mm" value="" oninput="updateLivePreview()">
+      <input type="number" step="1" class="t-press" placeholder="Presses" value="" oninput="updateLivePreview()">
+      <input type="text" class="t-boards" readonly="" value="0">
+      <button type="button" class="btn-danger" style="padding:6px 9px;" onclick="this.parentElement.remove(); updateLivePreview();">×</button>
+    </div></div>
+        <div style="font-size:0.84rem; font-weight:700; margin-top:6px;" id="nightShiftSummary">Night Total: 0 Presses • 0 Boards</div>
+      </div>
+    </div>
+
+    <div class="live-bar">
+      <div>
+        Total Boards: <strong id="prevBoards">0</strong> &nbsp;|&nbsp;
+        Powder / Board: <strong id="prevPow">0.00 kg</strong> &nbsp;|&nbsp;
+        Glue / Board: <strong id="prevGlue">0.00 kg</strong> &nbsp;|&nbsp;
+        Wood / Board: <strong id="prevWood">0.00 kg</strong> &nbsp;|&nbsp;
+        Water (Day / Night): <strong id="prevWater">0 / 0 L/min</strong>
+      </div>
+      <button class="btn-primary" onclick="saveDailyRecord()">+ Save Daily Record</button>
+    </div>
+  </div>
+
+  <!-- DATE-WISE DETAILED LEDGER (Shown on Screen & Full Print Report) -->
+  <div class="card ledger-card">
+    <h2>📅 Date-Wise Production &amp; Consumption Detailed Summary</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2">Date</th>
+            <th rowspan="2">Powder Type</th>
+            <th rowspan="2">Shift Thicknesses (mm)</th>
+            <th colspan="3">Presses &amp; Boards</th>
+            <th rowspan="2">Cake Wt<br>(kg/bd)</th>
+            <th colspan="3">Powder Bags Used</th>
+            <th colspan="2">Water Mixing<br>(Liters/min)</th>
+            <th colspan="2">Shift Glue<br>(kg/bd)</th>
+            <th colspan="3">Per-Board Avg (kg)</th>
+            <th colspan="3">Daily Consumed (Tons)</th>
+            <th rowspan="2" class="actions-col">Actions</th>
+          </tr>
+          <tr>
+            <th>Day P</th>
+            <th>Night P</th>
+            <th>Total Bds</th>
+            <th>Day</th>
+            <th>Night</th>
+            <th>Total</th>
+            <th>Day</th>
+            <th>Night</th>
+            <th>Day</th>
+            <th>Night</th>
+            <th>Powder</th>
+            <th>Glue</th>
+            <th>Wood</th>
+            <th>Powder (T)</th>
+            <th>Glue (T)</th>
+            <th>Wood (T)</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody">
+          <tr>
+            <td><strong>2026-11-19</strong></td>
+            <td><span class="tag-p1">Powder No 1</span></td>
+            <td class="text-left" style="white-space:normal; min-width:155px;">
+              <div><strong>D:</strong> 17mm(70P)</div>
+              <div><strong>N:</strong> -</div>
+            </td>
+            <td>70</td>
+            <td>0</td>
+            <td><strong>1750</strong></td>
+            <td>45.00</td>
+            <td>80</td>
+            <td>0</td>
+            <td><strong>80</strong></td>
+            <td>12</td>
+            <td>0</td>
+            <td>4.57</td>
+            <td>0.00</td>
+            <td><strong>2.29</strong></td>
+            <td><strong>4.57</strong></td>
+            <td>38.14</td>
+            <td>4.00</td>
+            <td>8.00</td>
+            <td>66.75</td>
+            <td class="actions-col">
+              <button style="padding:3px 7px;" onclick="editRecord('1795991516033')">Edit</button>
+              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991516033')">Del</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>2026-11-22</strong></td>
+            <td><span class="tag-p1">Powder No 1</span></td>
+            <td class="text-left" style="white-space:normal; min-width:155px;">
+              <div><strong>D:</strong> 17mm(68P)</div>
+              <div><strong>N:</strong> -</div>
+            </td>
+            <td>68</td>
+            <td>0</td>
+            <td><strong>1700</strong></td>
+            <td>45.00</td>
+            <td>120</td>
+            <td>0</td>
+            <td><strong>120</strong></td>
+            <td>15</td>
+            <td>0</td>
+            <td>4.77</td>
+            <td>0.00</td>
+            <td><strong>3.53</strong></td>
+            <td><strong>4.77</strong></td>
+            <td>36.70</td>
+            <td>6.00</td>
+            <td>8.11</td>
+            <td>62.39</td>
+            <td class="actions-col">
+              <button style="padding:3px 7px;" onclick="editRecord('1795991249753')">Edit</button>
+              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991249753')">Del</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>2026-11-23</strong></td>
+            <td><span class="tag-p2">Powder No 2</span></td>
+            <td class="text-left" style="white-space:normal; min-width:155px;">
+              <div><strong>D:</strong> 17mm(48P)</div>
+              <div><strong>N:</strong> -</div>
+            </td>
+            <td>48</td>
+            <td>0</td>
+            <td><strong>1200</strong></td>
+            <td>45.00</td>
+            <td>80</td>
+            <td>0</td>
+            <td><strong>80</strong></td>
+            <td>10</td>
+            <td>0</td>
+            <td>4.52</td>
+            <td>0.00</td>
+            <td><strong>3.33</strong></td>
+            <td><strong>4.52</strong></td>
+            <td>37.15</td>
+            <td>4.00</td>
+            <td>5.42</td>
+            <td>44.58</td>
+            <td class="actions-col">
+              <button style="padding:3px 7px;" onclick="editRecord('1795991604408')">Edit</button>
+              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991604408')">Del</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>2026-11-24</strong></td>
+            <td><span class="tag-p2">Powder No 2</span></td>
+            <td class="text-left" style="white-space:normal; min-width:155px;">
+              <div><strong>D:</strong> 16mm(68P)</div>
+              <div><strong>N:</strong> -</div>
+            </td>
+            <td>68</td>
+            <td>0</td>
+            <td><strong>1700</strong></td>
+            <td>43.00</td>
+            <td>148</td>
+            <td>0</td>
+            <td><strong>148</strong></td>
+            <td>10</td>
+            <td>0</td>
+            <td>5.19</td>
+            <td>0.00</td>
+            <td><strong>4.35</strong></td>
+            <td><strong>5.19</strong></td>
+            <td>33.46</td>
+            <td>7.40</td>
+            <td>8.82</td>
+            <td>56.88</td>
+            <td class="actions-col">
+              <button style="padding:3px 7px;" onclick="editRecord('1795991705705')">Edit</button>
+              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991705705')">Del</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>2026-11-25</strong></td>
+            <td><span class="tag-p2">Powder No 2</span></td>
+            <td class="text-left" style="white-space:normal; min-width:155px;">
+              <div><strong>D:</strong> 16mm(88P)</div>
+              <div><strong>N:</strong> -</div>
+            </td>
+            <td>88</td>
+            <td>0</td>
+            <td><strong>2200</strong></td>
+            <td>43.00</td>
+            <td>152</td>
+            <td>0</td>
+            <td><strong>152</strong></td>
+            <td>10</td>
+            <td>0</td>
+            <td>4.91</td>
+            <td>0.00</td>
+            <td><strong>3.45</strong></td>
+            <td><strong>4.91</strong></td>
+            <td>34.64</td>
+            <td>7.60</td>
+            <td>10.80</td>
+            <td>76.20</td>
+            <td class="actions-col">
+              <button style="padding:3px 7px;" onclick="editRecord('1795991902704')">Edit</button>
+              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991902704')">Del</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>2026-11-26</strong></td>
+            <td><span class="tag-p1">Powder No 1</span></td>
+            <td class="text-left" style="white-space:normal; min-width:155px;">
+              <div><strong>D:</strong> 16mm(8P)</div>
+              <div><strong>N:</strong> 16mm(70P)</div>
+            </td>
+            <td>8</td>
+            <td>70</td>
+            <td><strong>1950</strong></td>
+            <td>43.00</td>
+            <td>15</td>
+            <td>107</td>
+            <td><strong>122</strong></td>
+            <td>10</td>
+            <td>0</td>
+            <td>4.77</td>
+            <td>4.83</td>
+            <td><strong>3.13</strong></td>
+            <td><strong>4.82</strong></td>
+            <td>35.05</td>
+            <td>6.10</td>
+            <td>9.41</td>
+            <td>68.34</td>
+            <td class="actions-col">
+              <button style="padding:3px 7px;" onclick="editRecord('1795991971496')">Edit</button>
+              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991971496')">Del</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>2026-11-27</strong></td>
+            <td><span class="tag-p1">Powder No 1</span></td>
+            <td class="text-left" style="white-space:normal; min-width:155px;">
+              <div><strong>D:</strong> 16mm(165P)</div>
+              <div><strong>N:</strong> 16mm(158P)</div>
+            </td>
+            <td>165</td>
+            <td>158</td>
+            <td><strong>8075</strong></td>
+            <td>43.00</td>
+            <td>205</td>
+            <td>198</td>
+            <td><strong>403</strong></td>
+            <td>10</td>
+            <td>10</td>
+            <td>4.95</td>
+            <td>4.95</td>
+            <td><strong>2.50</strong></td>
+            <td><strong>4.95</strong></td>
+            <td>35.55</td>
+            <td>20.15</td>
+            <td>39.97</td>
+            <td>287.10</td>
+            <td class="actions-col">
+              <button style="padding:3px 7px;" onclick="editRecord('1795992050536')">Edit</button>
+              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795992050536')">Del</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>2026-11-28</strong></td>
+            <td><span class="tag-p1">Powder No 1</span></td>
+            <td class="text-left" style="white-space:normal; min-width:155px;">
+              <div><strong>D:</strong> 16mm(30P), 17mm(81P)</div>
+              <div><strong>N:</strong> 17mm(146P)</div>
+            </td>
+            <td>111</td>
+            <td>146</td>
+            <td><strong>6425</strong></td>
+            <td>45.00</td>
+            <td>180</td>
+            <td>271</td>
+            <td><strong>451</strong></td>
+            <td>10</td>
+            <td>12</td>
+            <td>4.51</td>
+            <td>5.00</td>
+            <td><strong>3.51</strong></td>
+            <td><strong>4.79</strong></td>
+            <td>36.70</td>
+            <td>22.55</td>
+            <td>30.77</td>
+            <td>235.81</td>
+            <td class="actions-col">
+              <button style="padding:3px 7px;" onclick="editRecord('1795992129824')">Edit</button>
+              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795992129824')">Del</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td><strong>2026-11-29</strong></td>
+            <td><span class="tag-p1">Powder No 1</span></td>
+            <td class="text-left" style="white-space:normal; min-width:155px;">
+              <div><strong>D:</strong> 17mm(20P)</div>
+              <div><strong>N:</strong> -</div>
+            </td>
+            <td>20</td>
+            <td>0</td>
+            <td><strong>500</strong></td>
+            <td>45.00</td>
+            <td>24</td>
+            <td>0</td>
+            <td><strong>24</strong></td>
+            <td>10</td>
+            <td>0</td>
+            <td>4.73</td>
+            <td>0.00</td>
+            <td><strong>2.40</strong></td>
+            <td><strong>4.73</strong></td>
+            <td>37.87</td>
+            <td>1.20</td>
+            <td>2.37</td>
+            <td>18.94</td>
+            <td class="actions-col">
+              <button style="padding:3px 7px;" onclick="editRecord('1795992168056')">Edit</button>
+              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795992168056')">Del</button>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot id="ledgerFoot">
+        <tr style="background:#e2e8f0; font-weight:800;">
+          <td colspan="3" class="text-left">TOTAL / MONTHLY AVERAGE</td>
+          <td>646</td>
+          <td>374</td>
+          <td>25500</td>
+          <td>-</td>
+          <td>1004</td>
+          <td>576</td>
+          <td>1580</td>
+          <td colspan="2">Avg: 10.8 L/m</td>
+          <td colspan="2">-</td>
+          <td>3.10</td>
+          <td>4.85</td>
+          <td>35.96</td>
+          <td>79.00 T</td>
+          <td>123.66 T</td>
+          <td>916.99 T</td>
+          <td class="actions-col"></td>
+        </tr>
+      </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- MONTHLY PRODUCTION SUMMARY BY THICKNESS -->
+  <div class="card">
+    <h2>📊 Monthly Production Summary by Thickness (mm)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Thickness (mm)</th>
+            <th>Day Presses</th>
+            <th>Night Presses</th>
+            <th>Total Presses</th>
+            <th>Day Boards</th>
+            <th>Night Boards</th>
+            <th>Total Monthly Boards</th>
+            <th>Production Share (%)</th>
+          </tr>
+        </thead>
+        <tbody id="thicknessSummaryBody">
+        <tr>
+          <td><strong>16 mm</strong></td>
+          <td>359</td>
+          <td>228</td>
+          <td><strong>587</strong></td>
+          <td>8975</td>
+          <td>5700</td>
+          <td><strong>14675</strong></td>
+          <td>57.5%</td>
+        </tr>
+      
+        <tr>
+          <td><strong>17 mm</strong></td>
+          <td>287</td>
+          <td>146</td>
+          <td><strong>433</strong></td>
+          <td>7175</td>
+          <td>3650</td>
+          <td><strong>10825</strong></td>
+          <td>42.5%</td>
+        </tr>
+      </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "board_erp_v2_data";
+
+  let state = {
+    config: {
+      bagWt: 25,
+      boardsPerPress: 25,
+      powMin: 3.5,
+      powMax: 4.0,
+      glueMin: 4.5,
+      glueMax: 4.9
+    },
+    inventory: [],
+    records: []
+  };
+
+  let editId = null;
+
+  function init() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        state = { ...state, ...parsed };
+      } catch (e) {}
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("filterMonth").value = today.slice(0, 7);
+    document.getElementById("prodDate").value = today;
+    document.getElementById("invDate").value = today;
+
+    // Load config inputs
+    document.getElementById("cfgBagWt").value = state.config.bagWt;
+    document.getElementById("cfgBoardsPerPress").value = state.config.boardsPerPress;
+    document.getElementById("cfgPowMin").value = state.config.powMin;
+    document.getElementById("cfgPowMax").value = state.config.powMax;
+    document.getElementById("cfgGlueMin").value = state.config.glueMin;
+    document.getElementById("cfgGlueMax").value = state.config.glueMax;
+
+    document.getElementById("filterMonth").addEventListener("change", renderAll);
+
+    resetThicknessRows();
+    renderAll();
+  }
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function saveConfig() {
+    state.config.bagWt = parseFloat(document.getElementById("cfgBagWt").value) || 25;
+    state.config.boardsPerPress = parseInt(document.getElementById("cfgBoardsPerPress").value) || 25;
+    state.config.powMin = parseFloat(document.getElementById("cfgPowMin").value) || 3.5;
+    state.config.powMax = parseFloat(document.getElementById("cfgPowMax").value) || 4.0;
+    state.config.glueMin = parseFloat(document.getElementById("cfgGlueMin").value) || 4.5;
+    state.config.glueMax = parseFloat(document.getElementById("cfgGlueMax").value) || 4.9;
+    persist();
+    updateLivePreview();
+    renderAll();
+  }
+
+  // Inventory Receipt Functions
+  function addInventoryReceipt() {
+    const date = document.getElementById("invDate").value;
+    const powderType = document.getElementById("invPowderType").value;
+    const bags = parseFloat(document.getElementById("invBags").value);
+    const note = document.getElementById("invNote").value.trim();
+
+    if (!date || isNaN(bags) || bags <= 0) {
+      alert("Please enter a valid receive date and number of bags.");
+      return;
+    }
+
+    state.inventory.push({
+      id: Date.now().toString(),
+      date,
+      powderType,
+      bags,
+      note
+    });
+    state.inventory.sort((a, b) => b.date.localeCompare(a.date));
+    persist();
+    document.getElementById("invBags").value = "";
+    document.getElementById("invNote").value = "";
+    renderAll();
+  }
+
+  function deleteInventory(id) {
+    if (!confirm("Delete this inventory receipt?")) return;
+    state.inventory = state.inventory.filter(item => item.id !== id);
+    persist();
+    renderAll();
+  }
+
+  // Thickness Dynamic Rows
+  function resetThicknessRows() {
+    document.getElementById("dayThickContainer").innerHTML = "";
+    document.getElementById("nightThickContainer").innerHTML = "";
+    addThickRow("day");
+    addThickRow("night");
+    updateLivePreview();
+  }
+
+  function addThickRow(shift, thickVal = "", pressVal = "") {
+    const container = document.getElementById(shift === "day" ? "dayThickContainer" : "nightThickContainer");
+    const row = document.createElement("div");
+    row.className = "thick-row";
+    row.innerHTML = `
+      <input type="number" step="0.1" class="t-mm" placeholder="mm" value="${thickVal}" oninput="updateLivePreview()" />
+      <input type="number" step="1" class="t-press" placeholder="Presses" value="${pressVal}" oninput="updateLivePreview()" />
+      <input type="text" class="t-boards" readonly value="0" />
+      <button type="button" class="btn-danger" style="padding:6px 9px;" onclick="this.parentElement.remove(); updateLivePreview();">×</button>
+    `;
+    container.appendChild(row);
+    updateLivePreview();
+  }
+
+  function readShiftRows(shift) {
+    const container = document.getElementById(shift === "day" ? "dayThickContainer" : "nightThickContainer");
+    const rows = Array.from(container.querySelectorAll(".thick-row"));
+    const bpp = state.config.boardsPerPress;
+    let totalPresses = 0;
+    let totalBoards = 0;
+    const items = [];
+
+    rows.forEach(r => {
+      const mm = parseFloat(r.querySelector(".t-mm").value) || 0;
+      const presses = parseInt(r.querySelector(".t-press").value) || 0;
+      const boards = presses * bpp;
+      r.querySelector(".t-boards").value = boards;
+      totalPresses += presses;
+      totalBoards += boards;
+      if (mm > 0 || presses > 0) {
+        items.push({ mm, presses, boards });
+      }
+    });
+
+    return { items, totalPresses, totalBoards };
+  }
+
+  function updateLivePreview() {
+    const dayData = readShiftRows("day");
+    const nightData = readShiftRows("night");
+
+    document.getElementById("dayShiftSummary").textContent = `Day Total: ${dayData.totalPresses} Presses • ${dayData.totalBoards} Boards`;
+    document.getElementById("nightShiftSummary").textContent = `Night Total: ${nightData.totalPresses} Presses • ${nightData.totalBoards} Boards`;
+
+    const totalBoards = dayData.totalBoards + nightData.totalBoards;
+    const dayBags = parseFloat(document.getElementById("dayBags").value) || 0;
+    const nightBags = parseFloat(document.getElementById("nightBags").value) || 0;
+    const totalBags = dayBags + nightBags;
+
+    const dayGlue = parseFloat(document.getElementById("dayGlue").value) || 0;
+    const nightGlue = parseFloat(document.getElementById("nightGlue").value) || 0;
+    const cakeWt = parseFloat(document.getElementById("cakeWt").value) || 0;
+
+    const dayWater = parseFloat(document.getElementById("dayWater").value) || 0;
+    const nightWater = parseFloat(document.getElementById("nightWater").value) || 0;
+
+    const bagWt = state.config.bagWt;
+    const powPerBd = totalBoards > 0 ? (totalBags * bagWt) / totalBoards : 0;
+
+    const totalGlueKg = (dayData.totalBoards * dayGlue) + (nightData.totalBoards * nightGlue);
+    const gluePerBd = totalBoards > 0 ? totalGlueKg / totalBoards : 0;
+    const woodPerBd = cakeWt > 0 ? Math.max(0, cakeWt - powPerBd - gluePerBd) : 0;
+
+    document.getElementById("prevBoards").textContent = totalBoards;
+    document.getElementById("prevPow").textContent = powPerBd.toFixed(2) + " kg";
+    document.getElementById("prevGlue").textContent = gluePerBd.toFixed(2) + " kg";
+    document.getElementById("prevWood").textContent = woodPerBd.toFixed(2) + " kg";
+    document.getElementById("prevWater").textContent = `${dayWater} / ${nightWater} L/min`;
+  }
+
+  function saveDailyRecord() {
+    const date = document.getElementById("prodDate").value;
+    const powderType = document.getElementById("prodPowderType").value;
+    const cakeWt = parseFloat(document.getElementById("cakeWt").value) || 0;
+    const dayBags = parseFloat(document.getElementById("dayBags").value) || 0;
+    const nightBags = parseFloat(document.getElementById("nightBags").value) || 0;
+    const dayWater = parseFloat(document.getElementById("dayWater").value) || 0;
+    const nightWater = parseFloat(document.getElementById("nightWater").value) || 0;
+    const dayGlue = parseFloat(document.getElementById("dayGlue").value) || 0;
+    const nightGlue = parseFloat(document.getElementById("nightGlue").value) || 0;
+
+    const dayShift = readShiftRows("day");
+    const nightShift = readShiftRows("night");
+
+    if (!date) {
+      alert("Please select a Production Date.");
+      return;
+    }
+    if (dayShift.totalPresses + nightShift.totalPresses === 0) {
+      alert("Please enter at least one press count in Day or Night shift.");
+      return;
+    }
+
+    const record = {
+      id: editId || Date.now().toString(),
+      date,
+      powderType,
+      cakeWt,
+      dayBags,
+      nightBags,
+      dayWater,
+      nightWater,
+      dayGlue,
+      nightGlue,
+      dayItems: dayShift.items,
+      nightItems: nightShift.items
+    };
+
+    if (editId) {
+      const idx = state.records.findIndex(r => r.id === editId);
+      if (idx !== -1) state.records[idx] = record;
+    } else {
+      state.records.push(record);
+    }
+
+    state.records.sort((a, b) => a.date.localeCompare(b.date));
+    persist();
+    resetProdForm();
+    renderAll();
+  }
+
+  function editRecord(id) {
+    const r = state.records.find(x => x.id === id);
+    if (!r) return;
+    editId = id;
+    document.getElementById("formHeading").textContent = "✏️ Edit Production Record (" + r.date + ")";
+    document.getElementById("btnCancelEdit").style.display = "inline-block";
+
+    document.getElementById("prodDate").value = r.date;
+    document.getElementById("prodPowderType").value = r.powderType;
+    document.getElementById("cakeWt").value = r.cakeWt;
+    document.getElementById("dayBags").value = r.dayBags;
+    document.getElementById("nightBags").value = r.nightBags;
+    document.getElementById("dayWater").value = r.dayWater || 0;
+    document.getElementById("nightWater").value = r.nightWater || 0;
+    document.getElementById("dayGlue").value = r.dayGlue;
+    document.getElementById("nightGlue").value = r.nightGlue;
+
+    document.getElementById("dayThickContainer").innerHTML = "";
+    (r.dayItems && r.dayItems.length ? r.dayItems : [{ mm: "", presses: "" }]).forEach(it => addThickRow("day", it.mm, it.presses));
+
+    document.getElementById("nightThickContainer").innerHTML = "";
+    (r.nightItems && r.nightItems.length ? r.nightItems : [{ mm: "", presses: "" }]).forEach(it => addThickRow("night", it.mm, it.presses));
+
+    updateLivePreview();
+    window.scrollTo({ top: document.getElementById("formHeading").offsetTop - 20, behavior: "smooth" });
+  }
+
+  function deleteRecord(id) {
+    if (!confirm("Delete this daily production record?")) return;
+    state.records = state.records.filter(r => r.id !== id);
+    persist();
+    renderAll();
+  }
+
+  function resetProdForm() {
+    editId = null;
+    document.getElementById("formHeading").textContent = "📝 Daily Production & Shift Consumption Entry";
+    document.getElementById("btnCancelEdit").style.display = "none";
+    document.getElementById("cakeWt").value = "";
+    document.getElementById("dayBags").value = "";
+    document.getElementById("nightBags").value = "";
+    document.getElementById("dayWater").value = "";
+    document.getElementById("nightWater").value = "";
+    document.getElementById("dayGlue").value = "";
+    document.getElementById("nightGlue").value = "";
+    resetThicknessRows();
+  }
+
+  function getStatusBadge(val, min, max) {
+    if (!val || val <= 0) return `<span class="pill">NO DATA</span>`;
+    if (val >= min && val <= max) return `<span class="pill pill-ok">ON TARGET</span>`;
+    if (val < min) return `<span class="pill pill-warn">LOW</span>`;
+    return `<span class="pill pill-bad">HIGH</span>`;
+  }
+
+  function computeRecordMetrics(r) {
+    const bpp = state.config.boardsPerPress;
+    const bagWt = state.config.bagWt;
+
+    const dayPress = (r.dayItems || []).reduce((s, x) => s + (parseInt(x.presses) || 0), 0);
+    const nightPress = (r.nightItems || []).reduce((s, x) => s + (parseInt(x.presses) || 0), 0);
+    const dayBoards = dayPress * bpp;
+    const nightBoards = nightPress * bpp;
+    const totalBoards = dayBoards + nightBoards;
+
+    const totalBags = (parseFloat(r.dayBags) || 0) + (parseFloat(r.nightBags) || 0);
+    const powKgTotal = totalBags * bagWt;
+    const powPerBd = totalBoards > 0 ? powKgTotal / totalBoards : 0;
+
+    const glueKgTotal = (dayBoards * (parseFloat(r.dayGlue) || 0)) + (nightBoards * (parseFloat(r.nightGlue) || 0));
+    const gluePerBd = totalBoards > 0 ? glueKgTotal / totalBoards : 0;
+
+    const cakeWt = parseFloat(r.cakeWt) || 0;
+    const woodPerBd = cakeWt > 0 ? Math.max(0, cakeWt - powPerBd - gluePerBd) : 0;
+    const woodKgTotal = woodPerBd * totalBoards;
+
+    return {
+      dayPress, nightPress, dayBoards, nightBoards, totalBoards,
+      totalBags, powKgTotal, powPerBd,
+      glueKgTotal, gluePerBd,
+      woodKgTotal, woodPerBd
+    };
+  }
+
+  function renderAll() {
+    const selectedMonth = document.getElementById("filterMonth").value;
+    const bagWt = state.config.bagWt;
+
+    // 1. All-Time Inventory & Consumption for Powder 1 and Powder 2 (for Accurate Balanced Bags)
+    let recP1 = 0, recP2 = 0;
+    state.inventory.forEach(inv => {
+      if (inv.powderType === "Powder No 1") recP1 += parseFloat(inv.bags) || 0;
+      if (inv.powderType === "Powder No 2") recP2 += parseFloat(inv.bags) || 0;
+    });
+
+    let usedAllP1 = 0, usedAllP2 = 0;
+    state.records.forEach(r => {
+      const bags = (parseFloat(r.dayBags) || 0) + (parseFloat(r.nightBags) || 0);
+      if (r.powderType === "Powder No 1") usedAllP1 += bags;
+      if (r.powderType === "Powder No 2") usedAllP2 += bags;
+    });
+
+    const balP1 = recP1 - usedAllP1;
+    const balP2 = recP2 - usedAllP2;
+
+    // 2. Filtered Month Calculations
+    const filteredRecords = selectedMonth
+      ? state.records.filter(r => r.date.startsWith(selectedMonth))
+      : state.records;
+
+    let mP1Bags = 0, mP1Kg = 0, mP1Boards = 0;
+    let mP2Bags = 0, mP2Kg = 0, mP2Boards = 0;
+    let mTotalBoards = 0, mTotalPowKg = 0, mTotalGlueKg = 0, mTotalWoodKg = 0;
+    let waterSum = 0, waterCount = 0;
+
+    filteredRecords.forEach(r => {
+      const m = computeRecordMetrics(r);
+      mTotalBoards += m.totalBoards;
+      mTotalPowKg += m.powKgTotal;
+      mTotalGlueKg += m.glueKgTotal;
+      mTotalWoodKg += m.woodKgTotal;
+
+      if (r.powderType === "Powder No 1") {
+        mP1Bags += m.totalBags;
+        mP1Kg += m.powKgTotal;
+        mP1Boards += m.totalBoards;
+      } else {
+        mP2Bags += m.totalBags;
+        mP2Kg += m.powKgTotal;
+        mP2Boards += m.totalBoards;
+      }
+
+      if (r.dayWater > 0) { waterSum += parseFloat(r.dayWater); waterCount++; }
+      if (r.nightWater > 0) { waterSum += parseFloat(r.nightWater); waterCount++; }
+    });
+
+    const p1Avg = mP1Boards > 0 ? mP1Kg / mP1Boards : 0;
+    const p2Avg = mP2Boards > 0 ? mP2Kg / mP2Boards : 0;
+    const allPowAvg = mTotalBoards > 0 ? mTotalPowKg / mTotalBoards : 0;
+    const glueAvg = mTotalBoards > 0 ? mTotalGlueKg / mTotalBoards : 0;
+    const woodAvg = mTotalBoards > 0 ? mTotalWoodKg / mTotalBoards : 0;
+    const waterAvg = waterCount > 0 ? waterSum / waterCount : 0;
+
+    // Update Top Cards
+    document.getElementById("kpiP1Consumed").textContent = `${mP1Bags} Bags (${(mP1Kg / 1000).toFixed(2)} T)`;
+    document.getElementById("kpiP1Avg").textContent = `${p1Avg.toFixed(2)} kg`;
+    document.getElementById("kpiP1Badge").innerHTML = getStatusBadge(p1Avg, state.config.powMin, state.config.powMax);
+    document.getElementById("kpiP1Rec").textContent = `${recP1} Bags`;
+    document.getElementById("kpiP1UsedAll").textContent = `${usedAllP1} Bags`;
+    document.getElementById("kpiP1Bal").textContent = balP1;
+
+    document.getElementById("kpiP2Consumed").textContent = `${mP2Bags} Bags (${(mP2Kg / 1000).toFixed(2)} T)`;
+    document.getElementById("kpiP2Avg").textContent = `${p2Avg.toFixed(2)} kg`;
+    document.getElementById("kpiP2Badge").innerHTML = getStatusBadge(p2Avg, state.config.powMin, state.config.powMax);
+    document.getElementById("kpiP2Rec").textContent = `${recP2} Bags`;
+    document.getElementById("kpiP2UsedAll").textContent = `${usedAllP2} Bags`;
+    document.getElementById("kpiP2Bal").textContent = balP2;
+
+    document.getElementById("kpiTotalPow").textContent = `${allPowAvg.toFixed(2)} kg / bd`;
+    document.getElementById("kpiAllPowTons").textContent = `${(mTotalPowKg / 1000).toFixed(2)} Tons (${mP1Bags + mP2Bags} Bags)`;
+    document.getElementById("kpiGlueAvg").textContent = `${glueAvg.toFixed(2)} kg`;
+    document.getElementById("kpiGlueBadge").innerHTML = getStatusBadge(glueAvg, state.config.glueMin, state.config.glueMax);
+    document.getElementById("kpiGlueTons").textContent = `${(mTotalGlueKg / 1000).toFixed(2)} Tons`;
+
+    document.getElementById("kpiWoodAvg").textContent = `${woodAvg.toFixed(2)} kg / bd`;
+    document.getElementById("kpiTotalBoards").textContent = mTotalBoards.toLocaleString();
+    document.getElementById("kpiWoodTons").textContent = `${(mTotalWoodKg / 1000).toFixed(2)} Tons`;
+    document.getElementById("kpiWaterAvg").textContent = `${waterAvg.toFixed(1)} L/min`;
+
+    // Print Meta Info
+    document.getElementById("printMeta").textContent =
+      `Report Period: ${selectedMonth || "All Dates"} | Powder 1 Balance: ${balP1} Bags | Powder 2 Balance: ${balP2} Bags | Printed: ${new Date().toLocaleDateString()}`;
+
+    // Render Inventory Table
+    const invBody = document.getElementById("invTableBody");
+    invBody.innerHTML = state.inventory.length ? state.inventory.map(inv => `
+      <tr>
+        <td>${inv.date}</td>
+        <td><span class="${inv.powderType === 'Powder No 1' ? 'tag-p1' : 'tag-p2'}">${inv.powderType}</span></td>
+        <td><strong>${inv.bags}</strong></td>
+        <td>${((inv.bags * bagWt) / 1000).toFixed(2)} T</td>
+        <td class="text-left">${inv.note || "-"}</td>
+        <td><button class="btn-danger" style="padding:3px 8px;" onclick="deleteInventory('${inv.id}')">Del</button></td>
+      </tr>
+    `).join("") : `<tr><td colspan="6" style="color:var(--muted);">No powder stock receipts recorded yet.</td></tr>`;
+
+    // Render Date-Wise Detailed Ledger
+    const ledgerBody = document.getElementById("ledgerBody");
+    const ledgerFoot = document.getElementById("ledgerFoot");
+
+    if (!filteredRecords.length) {
+      ledgerBody.innerHTML = `<tr><td colspan="21" style="padding:18px; color:var(--muted);">No production entries for selected period.</td></tr>`;
+      ledgerFoot.innerHTML = "";
+    } else {
+      let sumDayP = 0, sumNightP = 0, sumBoards = 0, sumDayB = 0, sumNightB = 0, sumTotB = 0;
+      let sumPowT = 0, sumGlueT = 0, sumWoodT = 0;
+
+      ledgerBody.innerHTML = filteredRecords.map(r => {
+        const m = computeRecordMetrics(r);
+        sumDayP += m.dayPress;
+        sumNightP += m.nightPress;
+        sumBoards += m.totalBoards;
+        sumDayB += parseFloat(r.dayBags) || 0;
+        sumNightB += parseFloat(r.nightBags) || 0;
+        sumTotB += m.totalBags;
+        sumPowT += m.powKgTotal / 1000;
+        sumGlueT += m.glueKgTotal / 1000;
+        sumWoodT += m.woodKgTotal / 1000;
+
+        const dThick = (r.dayItems || []).map(x => `${x.mm}mm(${x.presses}P)`).join(", ") || "-";
+        const nThick = (r.nightItems || []).map(x => `${x.mm}mm(${x.presses}P)`).join(", ") || "-";
+
+        return `
+          <tr>
+            <td><strong>${r.date}</strong></td>
+            <td><span class="${r.powderType === 'Powder No 1' ? 'tag-p1' : 'tag-p2'}">${r.powderType}</span></td>
+            <td class="text-left" style="white-space:normal; min-width:155px;">
+              <div><strong>D:</strong> ${dThick}</div>
+              <div><strong>N:</strong> ${nThick}</div>
+            </td>
+            <td>${m.dayPress}</td>
+            <td>${m.nightPress}</td>
+            <td><strong>${m.totalBoards}</strong></td>
+            <td>${(parseFloat(r.cakeWt) || 0).toFixed(2)}</td>
+            <td>${r.dayBags}</td>
+            <td>${r.nightBags}</td>
+            <td><strong>${m.totalBags}</strong></td>
+            <td>${r.dayWater || 0}</td>
+            <td>${r.nightWater || 0}</td>
+            <td>${(parseFloat(r.dayGlue) || 0).toFixed(2)}</td>
+            <td>${(parseFloat(r.nightGlue) || 0).toFixed(2)}</td>
+            <td><strong>${m.powPerBd.toFixed(2)}</strong></td>
+            <td><strong>${m.gluePerBd.toFixed(2)}</strong></td>
+            <td>${m.woodPerBd.toFixed(2)}</td>
+            <td>${(m.powKgTotal / 1000).toFixed(2)}</td>
+            <td>${(m.glueKgTotal / 1000).toFixed(2)}</td>
+            <td>${(m.woodKgTotal / 1000).toFixed(2)}</td>
+            <td class="actions-col">
+              <button style="padding:3px 7px;" onclick="editRecord('${r.id}')">Edit</button>
+              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('${r.id}')">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      ledgerFoot.innerHTML = `
+        <tr style="background:#e2e8f0; font-weight:800;">
+          <td colspan="3" class="text-left">TOTAL / MONTHLY AVERAGE</td>
+          <td>${sumDayP}</td>
+          <td>${sumNightP}</td>
+          <td>${sumBoards}</td>
+          <td>-</td>
+          <td>${sumDayB}</td>
+          <td>${sumNightB}</td>
+          <td>${sumTotB}</td>
+          <td colspan="2">Avg: ${waterAvg.toFixed(1)} L/m</td>
+          <td colspan="2">-</td>
+          <td>${allPowAvg.toFixed(2)}</td>
+          <td>${glueAvg.toFixed(2)}</td>
+          <td>${woodAvg.toFixed(2)}</td>
+          <td>${sumPowT.toFixed(2)} T</td>
+          <td>${sumGlueT.toFixed(2)} T</td>
+          <td>${sumWoodT.toFixed(2)} T</td>
+          <td class="actions-col"></td>
+        </tr>
+      `;
+    }
+
+    // Render Thickness Summary
+    const thickMap = {};
+    const bpp = state.config.boardsPerPress;
+    filteredRecords.forEach(r => {
+      (r.dayItems || []).forEach(it => {
+        const key = parseFloat(it.mm);
+        if (!key) return;
+        if (!thickMap[key]) thickMap[key] = { mm: key, dP: 0, nP: 0 };
+        thickMap[key].dP += parseInt(it.presses) || 0;
+      });
+      (r.nightItems || []).forEach(it => {
+        const key = parseFloat(it.mm);
+        if (!key) return;
+        if (!thickMap[key]) thickMap[key] = { mm: key, dP: 0, nP: 0 };
+        thickMap[key].nP += parseInt(it.presses) || 0;
+      });
+    });
+
+    const thickList = Object.values(thickMap).sort((a, b) => a.mm - b.mm);
+    const thickBody = document.getElementById("thicknessSummaryBody");
+    thickBody.innerHTML = thickList.length ? thickList.map(t => {
+      const totP = t.dP + t.nP;
+      const dB = t.dP * bpp;
+      const nB = t.nP * bpp;
+      const totB = totP * bpp;
+      const share = mTotalBoards > 0 ? ((totB / mTotalBoards) * 100).toFixed(1) : "0.0";
+      return `
+        <tr>
+          <td><strong>${t.mm} mm</strong></td>
+          <td>${t.dP}</td>
+          <td>${t.nP}</td>
+          <td><strong>${totP}</strong></td>
+          <td>${dB}</td>
+          <td>${nB}</td>
+          <td><strong>${totB}</strong></td>
+          <td>${share}%</td>
+        </tr>
+      `;
+    }).join("") : `<tr><td colspan="8" style="color:var(--muted);">No thickness production data for selected period.</td></tr>`;
+  }
+
+  function exportCSV() {
+    const selectedMonth = document.getElementById("filterMonth").value;
+    const rows = selectedMonth ? state.records.filter(r => r.date.startsWith(selectedMonth)) : state.records;
+    const headers = [
+      "Date", "Powder Type", "Day Presses", "Night Presses", "Total Boards", "Cake Wt (kg)",
+      "Day Powder Bags", "Night Powder Bags", "Total Powder Bags",
+      "Day Water (L/min)", "Night Water (L/min)",
+      "Day Glue (kg/bd)", "Night Glue (kg/bd)",
+      "Powder/Bd (kg)", "Glue/Bd (kg)", "Wood/Bd (kg)",
+      "Powder Tons", "Glue Tons", "Wood Tons"
+    ];
+    const csvLines = [headers.join(",")];
+    rows.forEach(r => {
+      const m = computeRecordMetrics(r);
+      csvLines.push([
+        r.date, `"${r.powderType}"`, m.dayPress, m.nightPress, m.totalBoards, r.cakeWt,
+        r.dayBags, r.nightBags, m.totalBags,
+        r.dayWater || 0, r.nightWater || 0,
+        r.dayGlue, r.nightGlue,
+        m.powPerBd.toFixed(2), m.gluePerBd.toFixed(2), m.woodPerBd.toFixed(2),
+        (m.powKgTotal / 1000).toFixed(3), (m.glueKgTotal / 1000).toFixed(3), (m.woodKgTotal / 1000).toFixed(3)
+      ].join(","));
+    });
+    const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Board_ERP_Report_${selectedMonth || "All"}.csv`;
+    a.click();
+  }
+
+  function backupJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Board_ERP_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  }
+
+  function restoreJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed.records && parsed.config) {
+          state = { inventory: [], ...parsed };
+          persist();
+          init();
+          alert("Backup restored successfully!");
+        }
+      } catch (err) {
+        alert("Invalid JSON backup file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  init();
+</script>
+
+<!-- KMI-PRODUCTION PURE REST CLOUD SYNC (ZERO EXTERNAL SCRIPTS) -->
+<div id="cloud-sync-bar" style="position:fixed; bottom:12px; right:12px; background:#1e293b; color:#fff; padding:8px 14px; border-radius:8px; font-family:sans-serif; font-size:13px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.25); display:flex; align-items:center; gap:8px;">
+  <span id="cloud-dot" style="height:10px; width:10px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
+  <span id="cloud-status">Connecting to KMI Cloud...</span>
+</div>
+
+<script>
+  const FIREBASE_REST_URL = "https://kmi-production-default-rtdb.firebaseio.com/kmi_board_erp_data.json";
+
+  const statusText = document.getElementById("cloud-status");
+  const statusDot = document.getElementById("cloud-dot");
+
+  // 1. Pull latest data from Firebase on page open
+  fetch(FIREBASE_REST_URL)
+    .then(res => {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(cloudData => {
+      if (cloudData && typeof cloudData === "object") {
+        let updated = false;
+        Object.keys(cloudData).forEach((k) => {
+          if (localStorage.getItem(k) !== cloudData[k]) {
+            localStorage.setItem(k, cloudData[k]);
+            updated = true;
+          }
+        });
+        statusText.innerText = "Cloud Synced";
+        statusDot.style.background = "#22c55e";
+        if (updated) location.reload();
+      } else {
+        pushToCloud();
+      }
+    })
+    .catch(err => {
+      statusText.innerText = "Offline / Blocked (" + err.message + ")";
+      statusDot.style.background = "#ef4444";
+    });
+
+  // 2. Push data to Firebase whenever records change
+  function pushToCloud() {
+    const payload = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      payload[key] = localStorage.getItem(key);
+    }
+    if (Object.keys(payload).length > 0) {
+      fetch(FIREBASE_REST_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("Save failed");
+        statusText.innerText = "Saved to Cloud";
+        statusDot.style.background = "#22c55e";
+      })
+      .catch(() => {
+        statusText.innerText = "Cloud Save Failed";
+        statusDot.style.background = "#ef4444";
+      });
+    } else {
+      statusText.innerText = "Cloud Ready (Waiting for data)";
+      statusDot.style.background = "#22c55e";
+    }
+  }
+
+  const origSet = localStorage.setItem;
+  localStorage.setItem = function(key, val) {
+    origSet.apply(this, arguments);
+    pushToCloud();
+  };
+
+  const origRemove = localStorage.removeItem;
+  localStorage.removeItem = function(key) {
+    origRemove.apply(this, arguments);
+    pushToCloud();
+  };
+</script>
+
+
+</body></html>
