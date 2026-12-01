@@ -1,16 +1,23 @@
 <!DOCTYPE html>
-<!-- saved from url=(0066)file:///C:/Users/QCLAB-PC01/Downloads/Board_Manufacturing_ERP.html -->
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Board Manufacturing ERP — Powder &amp; Glue Consumption</title>
+<style>
   input[type="month"], #monthFilter, #filterMonth {
-    background: #ffffff !important; color: #000000 !important; border: 2px solid #22c55e !important;
-    font-weight: 800 !important; font-size: 13px !important; height: 34px !important; padding: 4px 8px !important;
-    display: inline-block !important; width: auto !important; min-width: 150px !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid #22c55e !important;
+    font-weight: 800 !important;
+    font-size: 13px !important;
+    height: 34px !important;
+    padding: 4px 8px !important;
+    display: inline-block !important;
+    width: auto !important;
+    min-width: 150px !important;
   }
 
-<style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
   html, body { margin: 0; padding: 0; width: 100%; background: #cbd5e1; color: #000000; }
   body { padding: 6px; padding-bottom: 65px; }
@@ -21,7 +28,6 @@
     margin-right: auto !important;
   }
 
-  /* High-Contrast Executive Header */
   header, .header, .top-bar {
     background: #0f172a !important;
     color: #ffffff !important;
@@ -35,7 +41,6 @@
   h2 { font-size: 13px !important; font-weight: 800 !important; color: #000000 !important; border-bottom: 2px solid #0f172a !important; padding-bottom: 4px !important; margin: 0 0 8px 0 !important; width: 100% !important; }
   h3 { font-size: 12px !important; font-weight: 800 !important; color: #0f172a !important; margin: 0 0 6px 0 !important; }
 
-  /* 2x2 Stylish High-Contrast KPI Summary Cards (Powder 1, Powder 2, Overall, Wood) */
   .stats-grid, .kpi-grid, .cards, [class*="stat"], [class*="kpi"] {
     display: grid !important;
     grid-template-columns: repeat(2, 1fr) !important;
@@ -56,13 +61,11 @@
     flex-direction: column !important;
     justify-content: space-between !important;
   }
-  /* Color-coded top accent borders for each of the 4 KPI cards */
   .stats-grid > div:nth-child(1), .kpi-grid > div:nth-child(1), .cards > div:nth-child(1) { border-top: 5px solid #2563eb !important; }
   .stats-grid > div:nth-child(2), .kpi-grid > div:nth-child(2), .cards > div:nth-child(2) { border-top: 5px solid #7c3aed !important; }
   .stats-grid > div:nth-child(3), .kpi-grid > div:nth-child(3), .cards > div:nth-child(3) { border-top: 5px solid #0d9488 !important; }
   .stats-grid > div:nth-child(4), .kpi-grid > div:nth-child(4), .cards > div:nth-child(4) { border-top: 5px solid #d97706 !important; }
 
-  /* Clean internal layout inside KPI cards (Overrides 3-col rule) */
   .stats-grid > div div, .kpi-grid > div div, .cards > div div {
     display: block !important;
     background: transparent !important;
@@ -75,7 +78,6 @@
     font-weight: 800 !important;
   }
 
-    /* 2 Cells Side-by-Side for Daily Production & Consumption Entry */
   .card form > div:not([class*="shift"]):not([class*="thick"]):not([class*="total"]),
   .form-grid, .input-grid, .entry-grid, .row,
   [style*="grid-template-columns"]:not(.stats-grid):not(.kpi-grid):not(.cards) {
@@ -84,14 +86,12 @@
     gap: 6px !important;
   }
 
-  /* 3 Cells Per Row for Plant Standard Parameters */
-  .params, .param-grid {
+  .params, .param-grid, .settings-grid {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
     gap: 5px !important;
   }
 
-  /* Day & Night Shift Thickness Rows Side-by-Side (Thickness | Presses | Boards | X) */
   [class*="thick-row"], [id*="Rows"] > div, [id*="rows"] > div {
     display: grid !important;
     grid-template-columns: 1fr 1fr 1fr 32px !important;
@@ -100,7 +100,6 @@
     margin-bottom: 4px !important;
   }
 
-  /* High-Contrast White Cards */
   .card, .panel, .section, fieldset, .form-box {
     background: #ffffff !important;
     border: 2px solid #334155 !important;
@@ -112,7 +111,6 @@
     box-shadow: 0 2px 5px rgba(0,0,0,0.1) !important;
   }
 
-  /* Compact Labels & Narrower Inputs */
   label { display: block !important; font-size: 9.5px !important; font-weight: 800 !important; color: #000000 !important; margin-bottom: 2px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
   input, select, textarea {
     width: 100% !important;
@@ -128,7 +126,6 @@
   }
   input:focus, select:focus { outline: none !important; border-color: #0284c7 !important; background: #e0f2fe !important; }
 
-  /* High-Contrast Buttons */
   button, .btn {
     min-height: 30px !important;
     padding: 4px 8px !important;
@@ -136,127 +133,64 @@
     font-weight: 800 !important;
     border-radius: 5px !important;
     border: 1.5px solid #000000 !important;
+    cursor: pointer;
   }
+  .btn-primary { background: #0284c7 !important; color: #ffffff !important; }
+  .btn-teal { background: #0d9488 !important; color: #ffffff !important; }
+  .btn-danger { background: #dc2626 !important; color: #ffffff !important; }
+  .pill { padding: 2px 6px; border-radius: 10px; font-size: 9.5px; font-weight: 800; }
+  .pill-ok { background: #dcfce7; color: #166534; }
+  .pill-warn { background: #fef3c7; color: #92400e; }
+  .pill-bad { background: #fee2e2; color: #991b1b; }
+  .tag-p1 { background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 4px; font-weight: 800; }
+  .tag-p2 { background: #ede9fe; color: #5b21b6; padding: 2px 6px; border-radius: 4px; font-weight: 800; }
+  .live-bar { background: #0f172a; color: #fff; padding: 8px; border-radius: 6px; margin-top: 8px; font-size: 11px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
 
-  /* High-Contrast Dark Header Tables */
   table { width: 100% !important; border-collapse: collapse !important; font-size: 10.5px !important; font-weight: 700 !important; background: #ffffff !important; color: #000000 !important; }
   th, td { border: 1.5px solid #334155 !important; padding: 4px 3px !important; text-align: center !important; white-space: nowrap !important; color: #000000 !important; }
   th { background: #000000 !important; color: #ffffff !important; font-weight: 800 !important; font-size: 10px !important; }
   td input { height: 25px !important; min-width: 44px !important; padding: 1px 3px !important; font-size: 11.5px !important; font-weight: 800 !important; }
+  .print-only-header { display: none; }
 
   @media print {
-    .no-print, #cloud-sync-bar, button { display: none !important; }
-    body { background: #ffffff !important; padding: 0 !important; }
-    .container, .wrap, .card, table { max-width: 100% !important; }
-    th { background: #e2e8f0 !important; color: #000000 !important; }
+    .no-print, #cloud-sync-bar, button, input, select, form { display: none !important; }
+    .print-only-header { display: block !important; }
+    body, .container, .wrap, .card, table { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
+    th { background: #e2e8f0 !important; color: #000000 !important; border: 1px solid #000 !important; }
+    td { border: 1px solid #000 !important; }
   }
 </style>
-
-
-
-
 </head>
-<script>
-window.addEventListener("load", function() {
-  setTimeout(function() {
-    const monthInput = document.querySelector('input[type="month"]');
-    const headerBox = document.querySelector('header, .header, .top-bar') || document.body;
-
-    // 1. Collect all saved months automatically from localStorage data
-    const monthSet = new Set(["2026-11", "2026-12"]);
-    for (let i = 0; i < localStorage.length; i++) {
-      const raw = localStorage.getItem(localStorage.key(i)) || "";
-      const matches = raw.match(/20\d{2}-\d{2}/g);
-      if (matches) matches.forEach(m => monthSet.add(m));
-    }
-    const sortedMonths = Array.from(monthSet).sort().reverse();
-
-    // 2. Create a bold, clearly visible "Select Month" bar right at the top
-    const bar = document.createElement("div");
-    bar.style.cssText = "background:#ffffff;border:2px solid #0f172a;border-radius:8px;padding:8px 10px;margin:0 auto 8px auto;max-width:480px;display:flex;align-items:center;justify-content:space-between;gap:8px;";
-    bar.innerHTML = `<span style="font-size:12px;font-weight:800;color:#000;">📅 Select Month:</span>`;
-
-    const sel = document.createElement("select");
-    sel.id = "kmiMonthDropdown";
-    sel.style.cssText = "flex:1;height:34px;background:#fef08a;color:#000;border:2px solid #0f172a;border-radius:6px;padding:4px 8px;font-weight:800;font-size:13px;width:auto!important;";
-
-    let opts = `<option value="ALL">All Months (Day 1 to Last)</option>`;
-    sortedMonths.forEach(m => {
-      opts += `<option value="${m}">${m}</option>`;
-    });
-    sel.innerHTML = opts;
-    bar.appendChild(sel);
-
-    headerBox.parentNode.insertBefore(bar, headerBox.nextSibling);
-
-    // 3. Filter both the ERP's internal month input AND visible table rows
-    function filterByMonth(val) {
-      if (monthInput) {
-        if (val === "ALL") {
-          monthInput.value = "";
-        } else {
-          monthInput.value = val;
-        }
-        monthInput.dispatchEvent(new Event("change", { bubbles: true }));
-        monthInput.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-
-      // Also filter summary & stock table rows directly so "ALL" or any month always shows exact rows
-      setTimeout(() => {
-        document.querySelectorAll("table tbody tr").forEach(tr => {
-          const txt = tr.innerText || "";
-          if (!/20\d{2}-\d{2}-\d{2}/.test(txt)) return;
-          if (val === "ALL" || txt.includes(val)) {
-            tr.style.display = "";
-          } else {
-            tr.style.display = "none";
-          }
-        });
-      }, 100);
-    }
-
-    sel.addEventListener("change", function() {
-      filterByMonth(this.value);
-    });
-
-    // Default to November 2026 if December has 0 entries, else ALL
-    const hasDec = (localStorage.getItem("kmi_board_erp_data") || "").includes("2026-12");
-    sel.value = hasDec ? "ALL" : "2026-11";
-    filterByMonth(sel.value);
-  }, 500);
-});
-</script>
-
-
 <body>
 
 <header class="no-print">
   <div class="brand">🏭 BOARD MANUFACTURING ERP — Powder, Water &amp; Glue Consumption</div>
-  <div class="badge-status">● Offline Local Database • Auto-Saved</div>
+  <div class="badge-status" style="font-size:11px; color:#86efac;">● Auto-Saved Locally &amp; Cloud Synced</div>
 </header>
 
-<div class="container">
-  <!-- Print Header -->
+<div class="container" id="powderFormWrap">
   <div class="print-only-header">
     <h2 style="margin:0;">BOARD MANUFACTURING PLANT — DATE-WISE PRODUCTION &amp; CONSUMPTION SUMMARY</h2>
-    <div id="printMeta" style="font-size:11px; color:#334155; margin-top:3px;">Report Period: 2026-11 | Powder 1 Balance: 0 Bags | Powder 2 Balance: 0 Bags | Printed: 11/30/2026</div>
+    <div id="printMeta" style="font-size:11px; color:#334155; margin-top:3px;"></div>
   </div>
 
   <!-- Top Controls -->
   <div class="top-bar no-print">
     <div>
       <h1>Powder Consumption &amp; Board Production Analysis</h1>
-      <div class="subtitle">Separate Powder 1 &amp; 2 Inventory • Shift Water Mixing (L/min) • Multi-Thickness Costing</div>
+      <div class="subtitle" style="font-size:11px; color:#cbd5e1;">Separate Powder 1 &amp; 2 Inventory • Shift Water Mixing (L/min) • Multi-Thickness Costing</div>
     </div>
-    <div class="toolbar">
-      <label style="font-size:0.83rem; font-weight:700;">Filter Month:
+    <div class="toolbar" style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+      <label style="font-size:11px; font-weight:700; color:#fff !important;">Filter Month:
         <input type="month" id="filterMonth">
       </label>
-      <button onclick="exportCSV()">Export Monthly CSV</button>
-      <button onclick="backupJSON()">Backup (.json)</button>
-      <button onclick="document.getElementById('restoreFile').click()">Restore (.json)</button>
+      <button type="button" onclick="showAllMonths()" style="background:#fef08a; color:#000;">All Months</button>
+      <button type="button" onclick="exportCSV()">Export Monthly CSV</button>
+      <button type="button" onclick="backupJSON()">Backup (.json)</button>
+      <button type="button" onclick="document.getElementById('restoreFile').click()">Restore (.json)</button>
       <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreJSON(event)">
-      <button class="btn-primary" onclick="window.print()">🖨 Print Date-Wise Summary</button>
+      <button type="button" onclick="window.print()" style="background:#ffffff; color:#000000;">🖨 Print Summary</button>
+      <button type="button" onclick="downloadPDF()" style="background:#ef4444; color:#ffffff;">📄 Download PDF</button>
     </div>
   </div>
 
@@ -291,61 +225,54 @@ window.addEventListener("load", function() {
     </div>
   </div>
 
-  <!-- TOP DASHBOARD: Separate Powder 1 & Powder 2 Consumption + Balanced Bags -->
   <div class="kpi-grid">
-    <!-- Powder No 1 Card -->
     <div class="kpi-card p1">
       <div class="kpi-title">🔵 Powder No 1 — Consumption &amp; Stock</div>
-      <div class="kpi-main" id="kpiP1Consumed">1200 Bags (60.00 T)</div>
+      <div class="kpi-main" id="kpiP1Consumed">0 Bags (0.00 T)</div>
       <div class="kpi-sub">
-        <span>Avg / Board: <strong id="kpiP1Avg">2.94 kg</strong> <span id="kpiP1Badge" class="pill"><span class="pill pill-warn">LOW</span></span></span>
-        <span>Total Received (All-Time): <strong id="kpiP1Rec">1200 Bags</strong></span>
-        <span>Total Used (All-Time): <strong id="kpiP1UsedAll">1200 Bags</strong></span>
-        <span style="font-size:0.92rem; color:#1e3a8a;"><strong>Balanced Bags in Stock: <span id="kpiP1Bal">0</span> Bags</strong></span>
+        <span>Avg / Board: <strong id="kpiP1Avg">0.00 kg</strong> <span id="kpiP1Badge"></span></span>
+        <span>Total Received (All-Time): <strong id="kpiP1Rec">0 Bags</strong></span>
+        <span>Total Used (All-Time): <strong id="kpiP1UsedAll">0 Bags</strong></span>
+        <span style="color:#1e3a8a;"><strong>Balanced Bags in Stock: <span id="kpiP1Bal">0</span> Bags</strong></span>
       </div>
     </div>
 
-    <!-- Powder No 2 Card -->
     <div class="kpi-card p2">
       <div class="kpi-title">🟣 Powder No 2 — Consumption &amp; Stock</div>
-      <div class="kpi-main" id="kpiP2Consumed">380 Bags (19.00 T)</div>
+      <div class="kpi-main" id="kpiP2Consumed">0 Bags (0.00 T)</div>
       <div class="kpi-sub">
-        <span>Avg / Board: <strong id="kpiP2Avg">3.73 kg</strong> <span id="kpiP2Badge" class="pill"><span class="pill pill-ok">ON TARGET</span></span></span>
-        <span>Total Received (All-Time): <strong id="kpiP2Rec">380 Bags</strong></span>
-        <span>Total Used (All-Time): <strong id="kpiP2UsedAll">380 Bags</strong></span>
-        <span style="font-size:0.92rem; color:#4c1d95;"><strong>Balanced Bags in Stock: <span id="kpiP2Bal">0</span> Bags</strong></span>
+        <span>Avg / Board: <strong id="kpiP2Avg">0.00 kg</strong> <span id="kpiP2Badge"></span></span>
+        <span>Total Received (All-Time): <strong id="kpiP2Rec">0 Bags</strong></span>
+        <span>Total Used (All-Time): <strong id="kpiP2UsedAll">0 Bags</strong></span>
+        <span style="color:#4c1d95;"><strong>Balanced Bags in Stock: <span id="kpiP2Bal">0</span> Bags</strong></span>
       </div>
     </div>
 
-    <!-- Combined Powder & Glue Card -->
     <div class="kpi-card glue">
       <div class="kpi-title">🧪 Overall Powder &amp; Glue (Filtered Month)</div>
-      <div class="kpi-main" id="kpiTotalPow">3.10 kg / bd</div>
+      <div class="kpi-main" id="kpiTotalPow">0.00 kg / bd</div>
       <div class="kpi-sub">
-        <span>Total Powder Used: <strong id="kpiAllPowTons">79.00 Tons (1580 Bags)</strong></span>
-        <span>Avg Glue / Board: <strong id="kpiGlueAvg">4.85 kg</strong> <span id="kpiGlueBadge" class="pill"><span class="pill pill-ok">ON TARGET</span></span></span>
-        <span>Total Glue Used: <strong id="kpiGlueTons">123.66 Tons</strong></span>
+        <span>Total Powder Used: <strong id="kpiAllPowTons">0.00 Tons (0 Bags)</strong></span>
+        <span>Avg Glue / Board: <strong id="kpiGlueAvg">0.00 kg</strong> <span id="kpiGlueBadge"></span></span>
+        <span>Total Glue Used: <strong id="kpiGlueTons">0.00 Tons</strong></span>
       </div>
     </div>
 
-    <!-- Wood & Water Summary Card -->
     <div class="kpi-card wood">
       <div class="kpi-title">🪵 Wood &amp; Water Mixing Summary</div>
-      <div class="kpi-main" id="kpiWoodAvg">35.96 kg / bd</div>
+      <div class="kpi-main" id="kpiWoodAvg">0.00 kg / bd</div>
       <div class="kpi-sub">
-        <span>Total Boards Produced: <strong id="kpiTotalBoards">25,500</strong></span>
-        <span>Total Derived Wood: <strong id="kpiWoodTons">916.99 Tons</strong></span>
-        <span>Avg Water Mixing: <strong id="kpiWaterAvg">10.8 L/min</strong></span>
+        <span>Total Boards Produced: <strong id="kpiTotalBoards">0</strong></span>
+        <span>Total Derived Wood: <strong id="kpiWoodTons">0.00 Tons</strong></span>
+        <span>Avg Water Mixing: <strong id="kpiWaterAvg">0.0 L/min</strong></span>
       </div>
     </div>
   </div>
-
-  <!-- INVENTORY RECEIPT INPUT SECTION -->
   <div class="card no-print">
     <h2>📦 Powder Inventory — Bags Received Entry</h2>
     <div class="inv-layout">
       <div>
-        <div class="inv-form">
+        <div class="inv-form" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
           <div class="field">
             <label>Receive Date *</label>
             <input type="date" id="invDate">
@@ -365,12 +292,12 @@ window.addEventListener("load", function() {
             <label>Remarks / GRN</label>
             <input type="text" id="invNote" placeholder="Optional note">
           </div>
-          <button class="btn-teal" onclick="addInventoryReceipt()">+ Add Stock</button>
+          <button type="button" class="btn-teal" style="grid-column:span 2;" onclick="addInventoryReceipt()">+ Add Stock</button>
         </div>
       </div>
 
       <div>
-        <div style="font-size:0.82rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Recent Powder Stock Receipts</div>
+        <div style="font-size:11px; font-weight:700; color:#475569; margin-bottom:4px;">Recent Powder Stock Receipts</div>
         <div class="table-wrap" style="max-height:150px; overflow-y:auto;">
           <table>
             <thead>
@@ -383,45 +310,17 @@ window.addEventListener("load", function() {
                 <th>Action</th>
               </tr>
             </thead>
-            <tbody id="invTableBody">
-      <tr>
-        <td>2026-11-26</td>
-        <td><span class="tag-p1">Powder No 1</span></td>
-        <td><strong>1000</strong></td>
-        <td>50.00 T</td>
-        <td class="text-left">-</td>
-        <td><button class="btn-danger" style="padding:3px 8px;" onclick="deleteInventory('1795991079705')">Del</button></td>
-      </tr>
-    
-      <tr>
-        <td>2026-11-23</td>
-        <td><span class="tag-p2">Powder No 2</span></td>
-        <td><strong>380</strong></td>
-        <td>19.00 T</td>
-        <td class="text-left">from store</td>
-        <td><button class="btn-danger" style="padding:3px 8px;" onclick="deleteInventory('1795992341728')">Del</button></td>
-      </tr>
-    
-      <tr>
-        <td>2026-11-12</td>
-        <td><span class="tag-p1">Powder No 1</span></td>
-        <td><strong>200</strong></td>
-        <td>10.00 T</td>
-        <td class="text-left">-</td>
-        <td><button class="btn-danger" style="padding:3px 8px;" onclick="deleteInventory('1795991132057')">Del</button></td>
-      </tr>
-    </tbody>
+            <tbody id="invTableBody"></tbody>
           </table>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- DAILY PRODUCTION & SHIFT CONSUMPTION ENTRY -->
   <div class="card no-print">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
       <h2 style="margin:0;" id="formHeading">📝 Daily Production &amp; Shift Consumption Entry</h2>
-      <button id="btnCancelEdit" style="display:none;" onclick="resetProdForm()">Cancel Edit</button>
+      <button type="button" id="btnCancelEdit" style="display:none; background:#64748b; color:#fff;" onclick="resetProdForm()">Cancel Edit</button>
     </div>
 
     <div class="entry-grid">
@@ -438,7 +337,7 @@ window.addEventListener("load", function() {
       </div>
       <div class="field">
         <label>Cake Weight / Board (kg) *</label>
-        <input type="number" id="cakeWt" step="0.01" placeholder="e.g. 28.5" oninput="updateLivePreview()">
+        <input type="number" id="cakeWt" step="0.01" placeholder="e.g. 43.0" oninput="updateLivePreview()">
       </div>
       <div class="field">
         <label>Day Powder Bags *</label>
@@ -450,73 +349,59 @@ window.addEventListener("load", function() {
       </div>
       <div class="field">
         <label>Day Water Mixing (Liters/min) *</label>
-        <input type="number" id="dayWater" step="0.1" placeholder="e.g. 12.5" oninput="updateLivePreview()">
+        <input type="number" id="dayWater" step="0.1" placeholder="e.g. 10.0" oninput="updateLivePreview()">
       </div>
       <div class="field">
         <label>Night Water Mixing (Liters/min) *</label>
-        <input type="number" id="nightWater" step="0.1" placeholder="e.g. 12.0" oninput="updateLivePreview()">
+        <input type="number" id="nightWater" step="0.1" placeholder="e.g. 10.0" oninput="updateLivePreview()">
       </div>
       <div class="field">
         <label>Day Glue Avg / Board (kg) *</label>
-        <input type="number" id="dayGlue" step="0.01" placeholder="e.g. 4.65" oninput="updateLivePreview()">
+        <input type="number" id="dayGlue" step="0.01" placeholder="e.g. 4.80" oninput="updateLivePreview()">
       </div>
       <div class="field">
         <label>Night Glue Avg / Board (kg) *</label>
-        <input type="number" id="nightGlue" step="0.01" placeholder="e.g. 4.70" oninput="updateLivePreview()">
+        <input type="number" id="nightGlue" step="0.01" placeholder="e.g. 4.85" oninput="updateLivePreview()">
       </div>
     </div>
-
-    <div class="shifts-wrap">
-      <!-- Day Shift Thicknesses -->
-      <div class="shift-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong>☀️ Day Shift Production Thicknesses</strong>
-          <button type="button" onclick="addThickRow('day')">+ Add Thickness</button>
+    <div class="shifts-wrap" style="margin-top:8px;">
+      <div class="shift-box" style="background:#fffbeb; border:1px solid #f59e0b; padding:6px; border-radius:6px; margin-bottom:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:11px;">☀️ Day Shift Production Thicknesses</strong>
+          <button type="button" class="btn-primary" onclick="addThickRow('day')">+ Add Thickness</button>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr 32px; gap:8px; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:4px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr 32px; gap:4px; font-size:9.5px; font-weight:700; margin-bottom:3px;">
           <span>Thickness (mm)</span><span>Press Count</span><span>Boards (Auto)</span><span></span>
         </div>
-        <div id="dayThickContainer"><div class="thick-row">
-      <input type="number" step="0.1" class="t-mm" placeholder="mm" value="" oninput="updateLivePreview()">
-      <input type="number" step="1" class="t-press" placeholder="Presses" value="" oninput="updateLivePreview()">
-      <input type="text" class="t-boards" readonly="" value="0">
-      <button type="button" class="btn-danger" style="padding:6px 9px;" onclick="this.parentElement.remove(); updateLivePreview();">×</button>
-    </div></div>
-        <div style="font-size:0.84rem; font-weight:700; margin-top:6px;" id="dayShiftSummary">Day Total: 0 Presses • 0 Boards</div>
+        <div id="dayThickContainer"></div>
+        <div style="font-size:11px; font-weight:700; margin-top:4px;" id="dayShiftSummary">Day Total: 0 Presses • 0 Boards</div>
       </div>
 
-      <!-- Night Shift Thicknesses -->
-      <div class="shift-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong>🌙 Night Shift Production Thicknesses</strong>
-          <button type="button" onclick="addThickRow('night')">+ Add Thickness</button>
+      <div class="shift-box" style="background:#eff6ff; border:1px solid #3b82f6; padding:6px; border-radius:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:11px;">🌙 Night Shift Production Thicknesses</strong>
+          <button type="button" class="btn-primary" onclick="addThickRow('night')">+ Add Thickness</button>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr 32px; gap:8px; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:4px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr 32px; gap:4px; font-size:9.5px; font-weight:700; margin-bottom:3px;">
           <span>Thickness (mm)</span><span>Press Count</span><span>Boards (Auto)</span><span></span>
         </div>
-        <div id="nightThickContainer"><div class="thick-row">
-      <input type="number" step="0.1" class="t-mm" placeholder="mm" value="" oninput="updateLivePreview()">
-      <input type="number" step="1" class="t-press" placeholder="Presses" value="" oninput="updateLivePreview()">
-      <input type="text" class="t-boards" readonly="" value="0">
-      <button type="button" class="btn-danger" style="padding:6px 9px;" onclick="this.parentElement.remove(); updateLivePreview();">×</button>
-    </div></div>
-        <div style="font-size:0.84rem; font-weight:700; margin-top:6px;" id="nightShiftSummary">Night Total: 0 Presses • 0 Boards</div>
+        <div id="nightThickContainer"></div>
+        <div style="font-size:11px; font-weight:700; margin-top:4px;" id="nightShiftSummary">Night Total: 0 Presses • 0 Boards</div>
       </div>
     </div>
 
     <div class="live-bar">
       <div>
-        Total Boards: <strong id="prevBoards">0</strong> &nbsp;|&nbsp;
-        Powder / Board: <strong id="prevPow">0.00 kg</strong> &nbsp;|&nbsp;
-        Glue / Board: <strong id="prevGlue">0.00 kg</strong> &nbsp;|&nbsp;
-        Wood / Board: <strong id="prevWood">0.00 kg</strong> &nbsp;|&nbsp;
-        Water (Day / Night): <strong id="prevWater">0 / 0 L/min</strong>
+        Total Boards: <strong id="prevBoards">0</strong> |
+        Powder/Bd: <strong id="prevPow">0.00 kg</strong> |
+        Glue/Bd: <strong id="prevGlue">0.00 kg</strong> |
+        Wood/Bd: <strong id="prevWood">0.00 kg</strong> |
+        Water: <strong id="prevWater">0 / 0 L/min</strong>
       </div>
-      <button class="btn-primary" onclick="saveDailyRecord()">+ Save Daily Record</button>
+      <button type="button" class="btn-primary" style="background:#16a34a !important;" onclick="saveDailyRecord()">+ Save Daily Record</button>
     </div>
   </div>
 
-  <!-- DATE-WISE DETAILED LEDGER (Shown on Screen & Full Print Report) -->
   <div class="card ledger-card">
     <h2>📅 Date-Wise Production &amp; Consumption Detailed Summary</h2>
     <div class="table-wrap">
@@ -554,303 +439,12 @@ window.addEventListener("load", function() {
             <th>Wood (T)</th>
           </tr>
         </thead>
-        <tbody id="ledgerBody">
-          <tr>
-            <td><strong>2026-11-19</strong></td>
-            <td><span class="tag-p1">Powder No 1</span></td>
-            <td class="text-left" style="white-space:normal; min-width:155px;">
-              <div><strong>D:</strong> 17mm(70P)</div>
-              <div><strong>N:</strong> -</div>
-            </td>
-            <td>70</td>
-            <td>0</td>
-            <td><strong>1750</strong></td>
-            <td>45.00</td>
-            <td>80</td>
-            <td>0</td>
-            <td><strong>80</strong></td>
-            <td>12</td>
-            <td>0</td>
-            <td>4.57</td>
-            <td>0.00</td>
-            <td><strong>2.29</strong></td>
-            <td><strong>4.57</strong></td>
-            <td>38.14</td>
-            <td>4.00</td>
-            <td>8.00</td>
-            <td>66.75</td>
-            <td class="actions-col">
-              <button style="padding:3px 7px;" onclick="editRecord('1795991516033')">Edit</button>
-              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991516033')">Del</button>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>2026-11-22</strong></td>
-            <td><span class="tag-p1">Powder No 1</span></td>
-            <td class="text-left" style="white-space:normal; min-width:155px;">
-              <div><strong>D:</strong> 17mm(68P)</div>
-              <div><strong>N:</strong> -</div>
-            </td>
-            <td>68</td>
-            <td>0</td>
-            <td><strong>1700</strong></td>
-            <td>45.00</td>
-            <td>120</td>
-            <td>0</td>
-            <td><strong>120</strong></td>
-            <td>15</td>
-            <td>0</td>
-            <td>4.77</td>
-            <td>0.00</td>
-            <td><strong>3.53</strong></td>
-            <td><strong>4.77</strong></td>
-            <td>36.70</td>
-            <td>6.00</td>
-            <td>8.11</td>
-            <td>62.39</td>
-            <td class="actions-col">
-              <button style="padding:3px 7px;" onclick="editRecord('1795991249753')">Edit</button>
-              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991249753')">Del</button>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>2026-11-23</strong></td>
-            <td><span class="tag-p2">Powder No 2</span></td>
-            <td class="text-left" style="white-space:normal; min-width:155px;">
-              <div><strong>D:</strong> 17mm(48P)</div>
-              <div><strong>N:</strong> -</div>
-            </td>
-            <td>48</td>
-            <td>0</td>
-            <td><strong>1200</strong></td>
-            <td>45.00</td>
-            <td>80</td>
-            <td>0</td>
-            <td><strong>80</strong></td>
-            <td>10</td>
-            <td>0</td>
-            <td>4.52</td>
-            <td>0.00</td>
-            <td><strong>3.33</strong></td>
-            <td><strong>4.52</strong></td>
-            <td>37.15</td>
-            <td>4.00</td>
-            <td>5.42</td>
-            <td>44.58</td>
-            <td class="actions-col">
-              <button style="padding:3px 7px;" onclick="editRecord('1795991604408')">Edit</button>
-              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991604408')">Del</button>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>2026-11-24</strong></td>
-            <td><span class="tag-p2">Powder No 2</span></td>
-            <td class="text-left" style="white-space:normal; min-width:155px;">
-              <div><strong>D:</strong> 16mm(68P)</div>
-              <div><strong>N:</strong> -</div>
-            </td>
-            <td>68</td>
-            <td>0</td>
-            <td><strong>1700</strong></td>
-            <td>43.00</td>
-            <td>148</td>
-            <td>0</td>
-            <td><strong>148</strong></td>
-            <td>10</td>
-            <td>0</td>
-            <td>5.19</td>
-            <td>0.00</td>
-            <td><strong>4.35</strong></td>
-            <td><strong>5.19</strong></td>
-            <td>33.46</td>
-            <td>7.40</td>
-            <td>8.82</td>
-            <td>56.88</td>
-            <td class="actions-col">
-              <button style="padding:3px 7px;" onclick="editRecord('1795991705705')">Edit</button>
-              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991705705')">Del</button>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>2026-11-25</strong></td>
-            <td><span class="tag-p2">Powder No 2</span></td>
-            <td class="text-left" style="white-space:normal; min-width:155px;">
-              <div><strong>D:</strong> 16mm(88P)</div>
-              <div><strong>N:</strong> -</div>
-            </td>
-            <td>88</td>
-            <td>0</td>
-            <td><strong>2200</strong></td>
-            <td>43.00</td>
-            <td>152</td>
-            <td>0</td>
-            <td><strong>152</strong></td>
-            <td>10</td>
-            <td>0</td>
-            <td>4.91</td>
-            <td>0.00</td>
-            <td><strong>3.45</strong></td>
-            <td><strong>4.91</strong></td>
-            <td>34.64</td>
-            <td>7.60</td>
-            <td>10.80</td>
-            <td>76.20</td>
-            <td class="actions-col">
-              <button style="padding:3px 7px;" onclick="editRecord('1795991902704')">Edit</button>
-              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991902704')">Del</button>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>2026-11-26</strong></td>
-            <td><span class="tag-p1">Powder No 1</span></td>
-            <td class="text-left" style="white-space:normal; min-width:155px;">
-              <div><strong>D:</strong> 16mm(8P)</div>
-              <div><strong>N:</strong> 16mm(70P)</div>
-            </td>
-            <td>8</td>
-            <td>70</td>
-            <td><strong>1950</strong></td>
-            <td>43.00</td>
-            <td>15</td>
-            <td>107</td>
-            <td><strong>122</strong></td>
-            <td>10</td>
-            <td>0</td>
-            <td>4.77</td>
-            <td>4.83</td>
-            <td><strong>3.13</strong></td>
-            <td><strong>4.82</strong></td>
-            <td>35.05</td>
-            <td>6.10</td>
-            <td>9.41</td>
-            <td>68.34</td>
-            <td class="actions-col">
-              <button style="padding:3px 7px;" onclick="editRecord('1795991971496')">Edit</button>
-              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795991971496')">Del</button>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>2026-11-27</strong></td>
-            <td><span class="tag-p1">Powder No 1</span></td>
-            <td class="text-left" style="white-space:normal; min-width:155px;">
-              <div><strong>D:</strong> 16mm(165P)</div>
-              <div><strong>N:</strong> 16mm(158P)</div>
-            </td>
-            <td>165</td>
-            <td>158</td>
-            <td><strong>8075</strong></td>
-            <td>43.00</td>
-            <td>205</td>
-            <td>198</td>
-            <td><strong>403</strong></td>
-            <td>10</td>
-            <td>10</td>
-            <td>4.95</td>
-            <td>4.95</td>
-            <td><strong>2.50</strong></td>
-            <td><strong>4.95</strong></td>
-            <td>35.55</td>
-            <td>20.15</td>
-            <td>39.97</td>
-            <td>287.10</td>
-            <td class="actions-col">
-              <button style="padding:3px 7px;" onclick="editRecord('1795992050536')">Edit</button>
-              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795992050536')">Del</button>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>2026-11-28</strong></td>
-            <td><span class="tag-p1">Powder No 1</span></td>
-            <td class="text-left" style="white-space:normal; min-width:155px;">
-              <div><strong>D:</strong> 16mm(30P), 17mm(81P)</div>
-              <div><strong>N:</strong> 17mm(146P)</div>
-            </td>
-            <td>111</td>
-            <td>146</td>
-            <td><strong>6425</strong></td>
-            <td>45.00</td>
-            <td>180</td>
-            <td>271</td>
-            <td><strong>451</strong></td>
-            <td>10</td>
-            <td>12</td>
-            <td>4.51</td>
-            <td>5.00</td>
-            <td><strong>3.51</strong></td>
-            <td><strong>4.79</strong></td>
-            <td>36.70</td>
-            <td>22.55</td>
-            <td>30.77</td>
-            <td>235.81</td>
-            <td class="actions-col">
-              <button style="padding:3px 7px;" onclick="editRecord('1795992129824')">Edit</button>
-              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795992129824')">Del</button>
-            </td>
-          </tr>
-        
-          <tr>
-            <td><strong>2026-11-29</strong></td>
-            <td><span class="tag-p1">Powder No 1</span></td>
-            <td class="text-left" style="white-space:normal; min-width:155px;">
-              <div><strong>D:</strong> 17mm(20P)</div>
-              <div><strong>N:</strong> -</div>
-            </td>
-            <td>20</td>
-            <td>0</td>
-            <td><strong>500</strong></td>
-            <td>45.00</td>
-            <td>24</td>
-            <td>0</td>
-            <td><strong>24</strong></td>
-            <td>10</td>
-            <td>0</td>
-            <td>4.73</td>
-            <td>0.00</td>
-            <td><strong>2.40</strong></td>
-            <td><strong>4.73</strong></td>
-            <td>37.87</td>
-            <td>1.20</td>
-            <td>2.37</td>
-            <td>18.94</td>
-            <td class="actions-col">
-              <button style="padding:3px 7px;" onclick="editRecord('1795992168056')">Edit</button>
-              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('1795992168056')">Del</button>
-            </td>
-          </tr>
-        </tbody>
-        <tfoot id="ledgerFoot">
-        <tr style="background:#e2e8f0; font-weight:800;">
-          <td colspan="3" class="text-left">TOTAL / MONTHLY AVERAGE</td>
-          <td>646</td>
-          <td>374</td>
-          <td>25500</td>
-          <td>-</td>
-          <td>1004</td>
-          <td>576</td>
-          <td>1580</td>
-          <td colspan="2">Avg: 10.8 L/m</td>
-          <td colspan="2">-</td>
-          <td>3.10</td>
-          <td>4.85</td>
-          <td>35.96</td>
-          <td>79.00 T</td>
-          <td>123.66 T</td>
-          <td>916.99 T</td>
-          <td class="actions-col"></td>
-        </tr>
-      </tfoot>
+        <tbody id="ledgerBody"></tbody>
+        <tfoot id="ledgerFoot"></tfoot>
       </table>
     </div>
   </div>
 
-  <!-- MONTHLY PRODUCTION SUMMARY BY THICKNESS -->
   <div class="card">
     <h2>📊 Monthly Production Summary by Thickness (mm)</h2>
     <div class="table-wrap">
@@ -867,36 +461,21 @@ window.addEventListener("load", function() {
             <th>Production Share (%)</th>
           </tr>
         </thead>
-        <tbody id="thicknessSummaryBody">
-        <tr>
-          <td><strong>16 mm</strong></td>
-          <td>359</td>
-          <td>228</td>
-          <td><strong>587</strong></td>
-          <td>8975</td>
-          <td>5700</td>
-          <td><strong>14675</strong></td>
-          <td>57.5%</td>
-        </tr>
-      
-        <tr>
-          <td><strong>17 mm</strong></td>
-          <td>287</td>
-          <td>146</td>
-          <td><strong>433</strong></td>
-          <td>7175</td>
-          <td>3650</td>
-          <td><strong>10825</strong></td>
-          <td>42.5%</td>
-        </tr>
-      </tbody>
+        <tbody id="thicknessSummaryBody"></tbody>
       </table>
     </div>
   </div>
 </div>
 
+<div id="cloud-sync-bar" style="position:fixed; bottom:10px; right:10px; background:#1e293b; color:#fff; padding:6px 12px; border-radius:8px; font-family:sans-serif; font-size:12px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.25); display:flex; align-items:center; gap:6px;">
+  <span id="cloud-dot" style="height:9px; width:9px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
+  <span id="cloud-status">Connecting to KMI Cloud...</span>
+  <button id="syncNowBtn" type="button" onclick="pushToCloud()" style="background:#0284c7 !important; color:#fff !important; border:none !important; padding:2px 6px !important; min-height:22px !important; font-size:10px !important;">🔄 Sync</button>
+</div>
 <script>
   const STORAGE_KEY = "board_erp_v2_data";
+  const DRAFT_KEY = "board_erp_v2_draft";
+  const FIREBASE_REST_URL = "https://firebaseio.com";
 
   let state = {
     config: {
@@ -926,7 +505,6 @@ window.addEventListener("load", function() {
     document.getElementById("prodDate").value = today;
     document.getElementById("invDate").value = today;
 
-    // Load config inputs
     document.getElementById("cfgBagWt").value = state.config.bagWt;
     document.getElementById("cfgBoardsPerPress").value = state.config.boardsPerPress;
     document.getElementById("cfgPowMin").value = state.config.powMin;
@@ -937,13 +515,122 @@ window.addEventListener("load", function() {
     document.getElementById("filterMonth").addEventListener("change", renderAll);
 
     resetThicknessRows();
+    loadDraft();
+    renderAll();
+    pullFromCloud();
+  }
+
+  function showAllMonths() {
+    document.getElementById("filterMonth").value = "";
     renderAll();
   }
 
   function persist() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    pushToCloud();
   }
 
+  function saveDraft() {
+    if (editId) return;
+    const draft = {
+      prodDate: document.getElementById("prodDate").value,
+      prodPowderType: document.getElementById("prodPowderType").value,
+      cakeWt: document.getElementById("cakeWt").value,
+      dayBags: document.getElementById("dayBags").value,
+      nightBags: document.getElementById("nightBags").value,
+      dayWater: document.getElementById("dayWater").value,
+      nightWater: document.getElementById("nightWater").value,
+      dayGlue: document.getElementById("dayGlue").value,
+      nightGlue: document.getElementById("nightGlue").value,
+      dayItems: readShiftRows("day").items,
+      nightItems: readShiftRows("night").items
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  }
+
+  function loadDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      if (!d) return;
+      if (d.prodDate) document.getElementById("prodDate").value = d.prodDate;
+      if (d.prodPowderType) document.getElementById("prodPowderType").value = d.prodPowderType;
+      if (d.cakeWt) document.getElementById("cakeWt").value = d.cakeWt;
+      if (d.dayBags) document.getElementById("dayBags").value = d.dayBags;
+      if (d.nightBags) document.getElementById("nightBags").value = d.nightBags;
+      if (d.dayWater) document.getElementById("dayWater").value = d.dayWater;
+      if (d.nightWater) document.getElementById("nightWater").value = d.nightWater;
+      if (d.dayGlue) document.getElementById("dayGlue").value = d.dayGlue;
+      if (d.nightGlue) document.getElementById("nightGlue").value = d.nightGlue;
+
+      if (d.dayItems && d.dayItems.length) {
+        document.getElementById("dayThickContainer").innerHTML = "";
+        d.dayItems.forEach(it => addThickRow("day", it.mm, it.presses));
+      }
+      if (d.nightItems && d.nightItems.length) {
+        document.getElementById("nightThickContainer").innerHTML = "";
+        d.nightItems.forEach(it => addThickRow("night", it.mm, it.presses));
+      }
+      updateLivePreview();
+    } catch (e) {}
+  }
+
+  document.getElementById("powderFormWrap").addEventListener("input", saveDraft);
+
+  function pullFromCloud() {
+    const statusText = document.getElementById("cloud-status");
+    const statusDot = document.getElementById("cloud-dot");
+    fetch(FIREBASE_REST_URL)
+      .then(res => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(cloudData => {
+        if (cloudData && cloudData[STORAGE_KEY]) {
+          const parsed = typeof cloudData[STORAGE_KEY] === "string"
+            ? JSON.parse(cloudData[STORAGE_KEY])
+            : cloudData[STORAGE_KEY];
+          if (parsed && (Array.isArray(parsed.records) || Array.isArray(parsed.inventory))) {
+            state = { ...state, ...parsed };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          }
+          statusText.innerText = "Cloud Synced";
+          statusDot.style.background = "#22c55e";
+        } else if (state.records.length > 0 || state.inventory.length > 0) {
+          pushToCloud();
+        } else {
+          statusText.innerText = "Cloud Ready";
+          statusDot.style.background = "#22c55e";
+        }
+      })
+      .catch(err => {
+        statusText.innerText = "Offline (" + err.message + ")";
+        statusDot.style.background = "#ef4444";
+      });
+  }
+
+  function pushToCloud() {
+    const statusText = document.getElementById("cloud-status");
+    const statusDot = document.getElementById("cloud-dot");
+    statusText.innerText = "Saving...";
+    const payload = {};
+    payload[STORAGE_KEY] = JSON.stringify(state);
+
+    fetch(FIREBASE_REST_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(res => {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      statusText.innerText = "Saved to Cloud";
+      statusDot.style.background = "#22c55e";
+    })
+    .catch(err => {
+      statusText.innerText = "Cloud Save Failed (" + err.message + ")";
+      statusDot.style.background = "#ef4444";
+    });
+  }
   function saveConfig() {
     state.config.bagWt = parseFloat(document.getElementById("cfgBagWt").value) || 25;
     state.config.boardsPerPress = parseInt(document.getElementById("cfgBoardsPerPress").value) || 25;
@@ -956,7 +643,6 @@ window.addEventListener("load", function() {
     renderAll();
   }
 
-  // Inventory Receipt Functions
   function addInventoryReceipt() {
     const date = document.getElementById("invDate").value;
     const powderType = document.getElementById("invPowderType").value;
@@ -989,7 +675,6 @@ window.addEventListener("load", function() {
     renderAll();
   }
 
-  // Thickness Dynamic Rows
   function resetThicknessRows() {
     document.getElementById("dayThickContainer").innerHTML = "";
     document.getElementById("nightThickContainer").innerHTML = "";
@@ -1006,7 +691,7 @@ window.addEventListener("load", function() {
       <input type="number" step="0.1" class="t-mm" placeholder="mm" value="${thickVal}" oninput="updateLivePreview()" />
       <input type="number" step="1" class="t-press" placeholder="Presses" value="${pressVal}" oninput="updateLivePreview()" />
       <input type="text" class="t-boards" readonly value="0" />
-      <button type="button" class="btn-danger" style="padding:6px 9px;" onclick="this.parentElement.remove(); updateLivePreview();">×</button>
+      <button type="button" class="btn-danger" style="padding:2px 6px;" onclick="this.parentElement.remove(); updateLivePreview(); saveDraft();">×</button>
     `;
     container.appendChild(row);
     updateLivePreview();
@@ -1114,11 +799,11 @@ window.addEventListener("load", function() {
     }
 
     state.records.sort((a, b) => a.date.localeCompare(b.date));
+    localStorage.removeItem(DRAFT_KEY);
     persist();
     resetProdForm();
     renderAll();
   }
-
   function editRecord(id) {
     const r = state.records.find(x => x.id === id);
     if (!r) return;
@@ -1155,6 +840,7 @@ window.addEventListener("load", function() {
 
   function resetProdForm() {
     editId = null;
+    localStorage.removeItem(DRAFT_KEY);
     document.getElementById("formHeading").textContent = "📝 Daily Production & Shift Consumption Entry";
     document.getElementById("btnCancelEdit").style.display = "none";
     document.getElementById("cakeWt").value = "";
@@ -1202,12 +888,10 @@ window.addEventListener("load", function() {
       woodKgTotal, woodPerBd
     };
   }
-
   function renderAll() {
     const selectedMonth = document.getElementById("filterMonth").value;
     const bagWt = state.config.bagWt;
 
-    // 1. All-Time Inventory & Consumption for Powder 1 and Powder 2 (for Accurate Balanced Bags)
     let recP1 = 0, recP2 = 0;
     state.inventory.forEach(inv => {
       if (inv.powderType === "Powder No 1") recP1 += parseFloat(inv.bags) || 0;
@@ -1224,7 +908,6 @@ window.addEventListener("load", function() {
     const balP1 = recP1 - usedAllP1;
     const balP2 = recP2 - usedAllP2;
 
-    // 2. Filtered Month Calculations
     const filteredRecords = selectedMonth
       ? state.records.filter(r => r.date.startsWith(selectedMonth))
       : state.records;
@@ -1262,7 +945,6 @@ window.addEventListener("load", function() {
     const woodAvg = mTotalBoards > 0 ? mTotalWoodKg / mTotalBoards : 0;
     const waterAvg = waterCount > 0 ? waterSum / waterCount : 0;
 
-    // Update Top Cards
     document.getElementById("kpiP1Consumed").textContent = `${mP1Bags} Bags (${(mP1Kg / 1000).toFixed(2)} T)`;
     document.getElementById("kpiP1Avg").textContent = `${p1Avg.toFixed(2)} kg`;
     document.getElementById("kpiP1Badge").innerHTML = getStatusBadge(p1Avg, state.config.powMin, state.config.powMax);
@@ -1288,11 +970,8 @@ window.addEventListener("load", function() {
     document.getElementById("kpiWoodTons").textContent = `${(mTotalWoodKg / 1000).toFixed(2)} Tons`;
     document.getElementById("kpiWaterAvg").textContent = `${waterAvg.toFixed(1)} L/min`;
 
-    // Print Meta Info
     document.getElementById("printMeta").textContent =
       `Report Period: ${selectedMonth || "All Dates"} | Powder 1 Balance: ${balP1} Bags | Powder 2 Balance: ${balP2} Bags | Printed: ${new Date().toLocaleDateString()}`;
-
-    // Render Inventory Table
     const invBody = document.getElementById("invTableBody");
     invBody.innerHTML = state.inventory.length ? state.inventory.map(inv => `
       <tr>
@@ -1300,17 +979,16 @@ window.addEventListener("load", function() {
         <td><span class="${inv.powderType === 'Powder No 1' ? 'tag-p1' : 'tag-p2'}">${inv.powderType}</span></td>
         <td><strong>${inv.bags}</strong></td>
         <td>${((inv.bags * bagWt) / 1000).toFixed(2)} T</td>
-        <td class="text-left">${inv.note || "-"}</td>
-        <td><button class="btn-danger" style="padding:3px 8px;" onclick="deleteInventory('${inv.id}')">Del</button></td>
+        <td>${inv.note || "-"}</td>
+        <td><button type="button" class="btn-danger" style="padding:2px 6px;" onclick="deleteInventory('${inv.id}')">Del</button></td>
       </tr>
-    `).join("") : `<tr><td colspan="6" style="color:var(--muted);">No powder stock receipts recorded yet.</td></tr>`;
+    `).join("") : `<tr><td colspan="6" style="color:#64748b;">No powder stock receipts recorded yet.</td></tr>`;
 
-    // Render Date-Wise Detailed Ledger
     const ledgerBody = document.getElementById("ledgerBody");
     const ledgerFoot = document.getElementById("ledgerFoot");
 
     if (!filteredRecords.length) {
-      ledgerBody.innerHTML = `<tr><td colspan="21" style="padding:18px; color:var(--muted);">No production entries for selected period.</td></tr>`;
+      ledgerBody.innerHTML = `<tr><td colspan="21" style="padding:14px; color:#64748b;">No production entries for selected period.</td></tr>`;
       ledgerFoot.innerHTML = "";
     } else {
       let sumDayP = 0, sumNightP = 0, sumBoards = 0, sumDayB = 0, sumNightB = 0, sumTotB = 0;
@@ -1335,7 +1013,7 @@ window.addEventListener("load", function() {
           <tr>
             <td><strong>${r.date}</strong></td>
             <td><span class="${r.powderType === 'Powder No 1' ? 'tag-p1' : 'tag-p2'}">${r.powderType}</span></td>
-            <td class="text-left" style="white-space:normal; min-width:155px;">
+            <td style="white-space:normal; min-width:130px; text-align:left !important;">
               <div><strong>D:</strong> ${dThick}</div>
               <div><strong>N:</strong> ${nThick}</div>
             </td>
@@ -1357,8 +1035,8 @@ window.addEventListener("load", function() {
             <td>${(m.glueKgTotal / 1000).toFixed(2)}</td>
             <td>${(m.woodKgTotal / 1000).toFixed(2)}</td>
             <td class="actions-col">
-              <button style="padding:3px 7px;" onclick="editRecord('${r.id}')">Edit</button>
-              <button class="btn-danger" style="padding:3px 7px;" onclick="deleteRecord('${r.id}')">Del</button>
+              <button type="button" style="padding:2px 6px;" onclick="editRecord('${r.id}')">Edit</button>
+              <button type="button" class="btn-danger" style="padding:2px 6px;" onclick="deleteRecord('${r.id}')">Del</button>
             </td>
           </tr>
         `;
@@ -1366,7 +1044,7 @@ window.addEventListener("load", function() {
 
       ledgerFoot.innerHTML = `
         <tr style="background:#e2e8f0; font-weight:800;">
-          <td colspan="3" class="text-left">TOTAL / MONTHLY AVERAGE</td>
+          <td colspan="3">TOTAL / MONTHLY AVERAGE</td>
           <td>${sumDayP}</td>
           <td>${sumNightP}</td>
           <td>${sumBoards}</td>
@@ -1386,8 +1064,6 @@ window.addEventListener("load", function() {
         </tr>
       `;
     }
-
-    // Render Thickness Summary
     const thickMap = {};
     const bpp = state.config.boardsPerPress;
     filteredRecords.forEach(r => {
@@ -1425,7 +1101,7 @@ window.addEventListener("load", function() {
           <td>${share}%</td>
         </tr>
       `;
-    }).join("") : `<tr><td colspan="8" style="color:var(--muted);">No thickness production data for selected period.</td></tr>`;
+    }).join("") : `<tr><td colspan="8" style="color:#64748b;">No thickness production data for selected period.</td></tr>`;
   }
 
   function exportCSV() {
@@ -1476,7 +1152,7 @@ window.addEventListener("load", function() {
         if (parsed.records && parsed.config) {
           state = { inventory: [], ...parsed };
           persist();
-          init();
+          renderAll();
           alert("Backup restored successfully!");
         }
       } catch (err) {
@@ -1486,88 +1162,84 @@ window.addEventListener("load", function() {
     reader.readAsText(file);
   }
 
-  init();
-</script>
-
-<!-- KMI-PRODUCTION PURE REST CLOUD SYNC (ZERO EXTERNAL SCRIPTS) -->
-<div id="cloud-sync-bar" style="position:fixed; bottom:12px; right:12px; background:#1e293b; color:#fff; padding:8px 14px; border-radius:8px; font-family:sans-serif; font-size:13px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.25); display:flex; align-items:center; gap:8px;">
-  <span id="cloud-dot" style="height:10px; width:10px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
-  <span id="cloud-status">Connecting to KMI Cloud...</span>
-</div>
-
-<script>
-  const FIREBASE_REST_URL = "https://kmi-production-default-rtdb.firebaseio.com/kmi_board_erp_data.json";
-
-  const statusText = document.getElementById("cloud-status");
-  const statusDot = document.getElementById("cloud-dot");
-
-  // 1. Pull latest data from Firebase on page open
-  fetch(FIREBASE_REST_URL)
-    .then(res => {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
-    .then(cloudData => {
-      if (cloudData && typeof cloudData === "object") {
-        let updated = false;
-        Object.keys(cloudData).forEach((k) => {
-          if (localStorage.getItem(k) !== cloudData[k]) {
-            localStorage.setItem(k, cloudData[k]);
-            updated = true;
-          }
-        });
-        statusText.innerText = "Cloud Synced";
-        statusDot.style.background = "#22c55e";
-        if (updated) location.reload();
-      } else {
-        pushToCloud();
-      }
-    })
-    .catch(err => {
-      statusText.innerText = "Offline / Blocked (" + err.message + ")";
-      statusDot.style.background = "#ef4444";
-    });
-
-  // 2. Push data to Firebase whenever records change
-  function pushToCloud() {
-    const payload = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      payload[key] = localStorage.getItem(key);
-    }
-    if (Object.keys(payload).length > 0) {
-      fetch(FIREBASE_REST_URL, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-      .then(res => {
-        if (!res.ok) throw new Error("Save failed");
-        statusText.innerText = "Saved to Cloud";
-        statusDot.style.background = "#22c55e";
-      })
-      .catch(() => {
-        statusText.innerText = "Cloud Save Failed";
-        statusDot.style.background = "#ef4444";
-      });
-    } else {
-      statusText.innerText = "Cloud Ready (Waiting for data)";
-      statusDot.style.background = "#22c55e";
-    }
+  function downloadPDF() {
+    const monthVal = document.getElementById('filterMonth') ? document.getElementById('filterMonth').value : 'Report';
+    const oldTitle = document.title;
+    document.title = 'Board_Manufacturing_Summary_' + (monthVal || 'All');
+    window.print();
+    setTimeout(() => { document.title = oldTitle; }, 1000);
   }
 
-  const origSet = localStorage.setItem;
-  localStorage.setItem = function(key, val) {
-    origSet.apply(this, arguments);
-    pushToCloud();
-  };
+  init();
+</script>
+<style>
+@media print {
+  @page { size: A4 landscape; margin: 6mm; }
+  html, body, .container, .wrap, .card, .table-wrap, table {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 0 8px 0 !important;
+  }
+  .kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+  }
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 8.5px !important;
+    table-layout: auto !important;
+  }
+  th, td {
+    padding: 3px 2px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    border: 1px solid #000 !important;
+  }
+  .actions-col, .no-print, #cloud-sync-bar { display: none !important; }
+}
+</style>
 
-  const origRemove = localStorage.removeItem;
-  localStorage.removeItem = function(key) {
-    origRemove.apply(this, arguments);
-    pushToCloud();
-  };
+<script>
+(function() {
+  const tb = document.querySelector(".toolbar");
+  if (tb && !document.getElementById("waShareBtn")) {
+    const btn = document.createElement("button");
+    btn.id = "waShareBtn";
+    btn.type = "button";
+    btn.innerText = "📲 WhatsApp";
+    btn.style.cssText = "background:#25D366 !important; color:#ffffff !important; border:none !important;";
+    btn.onclick = function() {
+      const m = document.getElementById("filterMonth")?.value || "All";
+      const p1 = document.getElementById("kpiP1Consumed")?.innerText || "0";
+      const p1b = document.getElementById("kpiP1Bal")?.innerText || "0";
+      const p2 = document.getElementById("kpiP2Consumed")?.innerText || "0";
+      const p2b = document.getElementById("kpiP2Bal")?.innerText || "0";
+      const bds = document.getElementById("kpiTotalBoards")?.innerText || "0";
+      const pow = document.getElementById("kpiTotalPow")?.innerText || "0";
+      const glue = document.getElementById("kpiGlueAvg")?.innerText || "0";
+      const wood = document.getElementById("kpiWoodAvg")?.innerText || "0";
+      const msg = `*🏭 KMI BOARD PLANT — POWDER & GLUE SUMMARY*\n` +
+                  `📅 Period: *${m}*\n` +
+                  `📦 Total Boards: *${bds}*\n` +
+                  `🔵 Powder 1 Used: *${p1}* (Bal: ${p1b} Bags)\n` +
+                  `🟣 Powder 2 Used: *${p2}* (Bal: ${p2b} Bags)\n` +
+                  `🧪 Overall Powder: *${pow}*\n` +
+                  `🧴 Avg Glue: *${glue}*\n` +
+                  `🪵 Avg Wood: *${wood}*`;
+      window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+    };
+    tb.appendChild(btn);
+  }
+})();
 </script>
 
+</body>
+</html>
 
-</body></html>
+

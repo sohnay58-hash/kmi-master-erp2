@@ -16,18 +16,21 @@
     nav button { flex: 1; padding: 10px 8px; border: none; background: transparent; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
     nav button.active { color: #fff; border-bottom: 3px solid #22c55e; background: #334155; }
     iframe { flex: 1; width: 100%; border: none; background: #f1f5f9; }
-    /* Login & Admin Modal */
     .overlay { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 16px; }
-    .box { background: #fff; width: 100%; max-width: 440px; border-radius: 10px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-    .box h2 { font-size: 18px; color: #0f172a; margin-bottom: 4px; }
+    .box { background: #fff; width: 100%; max-width: 460px; border-radius: 10px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    .box h2 { font-size: 17px; color: #0f172a; margin-bottom: 4px; }
     .box p { font-size: 12px; color: #64748b; margin-bottom: 14px; }
     .fld { margin-bottom: 10px; }
     .fld label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; }
-    .fld input, .fld select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    .fld input[type="text"], .fld input[type="password"], .fld select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    .chk-group { display: flex; flex-direction: column; gap: 6px; background: #fff; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .chk-item { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #0f172a; cursor: pointer; }
+    .chk-item input { width: 16px; height: 16px; accent-color: #16a34a; }
     .btn-full { width: 100%; padding: 10px; background: #0284c7; color: #fff; border: none; border-radius: 6px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px; text-align: left; }
     th { background: #f8fafc; }
+    .tag { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 2px 5px; border-radius: 4px; font-size: 10px; font-weight: 700; margin: 1px; }
   </style>
 </head>
 <body>
@@ -37,39 +40,62 @@
     <div class="box">
       <h2>🔐 KMI Production ERP Login</h2>
       <p>Enter your authorized username and password to continue</p>
-      <div class="fld"><label>Username</label><input type="text" id="lUser" placeholder="Enter username"></div>
-      <div class="fld"><label>Password</label><input type="password" id="lPass" placeholder="Enter password"></div>
-      <div id="lErr" style="color:#dc2626; font-size:12px; margin-bottom:8px; display:none;">Invalid username or password!</div>
-      <button class="btn-full" onclick="doLogin()">Login to ERP</button>
+      <form onsubmit="event.preventDefault(); doLogin();" autocomplete="on">
+        <div class="fld">
+          <label>Username</label>
+          <input type="text" id="lUser" name="username" autocomplete="username" placeholder="Enter username">
+        </div>
+        <div class="fld">
+          <label>Password</label>
+          <input type="password" id="lPass" name="password" autocomplete="current-password" placeholder="Enter password">
+        </div>
+        <div class="fld">
+          <label class="chk-item">
+            <input type="checkbox" id="rememberMe" checked>
+            <span>Auto-Save Password &amp; Stay Logged In</span>
+          </label>
+        </div>
+        <div id="lErr" style="color:#dc2626; font-size:12px; margin-bottom:8px; display:none;">Invalid username or password!</div>
+        <button type="submit" class="btn-full">Login to ERP</button>
+      </form>
     </div>
   </div>
 
   <!-- ADMIN USER CONTROL PANEL -->
   <div id="adminModal" class="overlay" style="background:rgba(15,23,42,0.85); display:none;">
-    <div class="box" style="max-width:520px; max-height:90vh; overflow-y:auto;">
+    <div class="box" style="max-width:540px; max-height:90vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2>⚙️ Admin User & Permission Control</h2>
+        <h2>⚙️ Admin User &amp; File Access Control</h2>
         <button class="hbtn" style="background:#dc2626;" onclick="document.getElementById('adminModal').style.display='none'">Close</button>
       </div>
       <div style="background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #cbd5e1; margin-bottom:12px;">
-        <div class="fld"><label>New Username</label><input type="text" id="nUser" placeholder="e.g. sohail"></div>
+        <div class="fld"><label>Username</label><input type="text" id="nUser" placeholder="e.g. sohail"></div>
         <div class="fld"><label>Password</label><input type="text" id="nPass" placeholder="e.g. 1234"></div>
-        <div class="fld"><label>Access Role / Permission</label>
+        <div class="fld"><label>Permission Mode</label>
           <select id="nRole">
-            <option value="input">Data Input & Reports (Full Entry)</option>
-            <option value="readonly">Read-Only Reports (View Only)</option>
-            <option value="admin">Admin (Full Control + Manage Users)</option>
+            <option value="input">Write &amp; Read (Full Entry)</option>
+            <option value="readonly">Read-Only (View Reports Only)</option>
+            <option value="admin">Admin (Full Control + All Files)</option>
           </select>
         </div>
-        <button class="btn-full" style="background:#16a34a;" onclick="addUser()">+ Add / Update User</button>
+        <div class="fld">
+          <label>Allowed HTML Files / Modules for This User:</label>
+          <div class="chk-group">
+            <label class="chk-item"><input type="checkbox" id="accProd" checked> 1. Production &amp; Sorting (production_sorting.html)</label>
+            <label class="chk-item"><input type="checkbox" id="accPow" checked> 2. Powder &amp; Glue (powder_glue.html)</label>
+            <label class="chk-item"><input type="checkbox" id="accQc" checked> 3. QC Lab Report (qc_lab.html)</label>
+          </div>
+        </div>
+        <button class="btn-full" style="background:#16a34a;" onclick="addUser()">+ Save / Update User</button>
       </div>
-      <table>
-        <thead><tr><th>User</th><th>Pass</th><th>Permission</th><th>Action</th></tr></thead>
-        <tbody id="uTable"></tbody>
-      </table>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>User</th><th>Pass</th><th>Mode</th><th>Allowed Files</th><th>Action</th></tr></thead>
+          <tbody id="uTable"></tbody>
+        </table>
+      </div>
     </div>
   </div>
-
   <!-- MAIN ERP HEADER & MENU -->
   <header>
     <h1>🏭 KMI Board Plant — Master ERP</h1>
@@ -80,67 +106,142 @@
     </div>
   </header>
 
-  <nav>
-    <button class="active" onclick="openTab('production_sorting.html', this)">1. Production & Sorting</button>
-    <button onclick="openTab('powder_glue.html', this)">2. Powder & Glue</button>
-    <button onclick="openTab('qc_lab.html', this)">3. QC Lab Report</button>
+  <nav id="mainNav">
+    <button id="tabProd" onclick="openTab('production_sorting.html', this)">1. Production &amp; Sorting</button>
+    <button id="tabPow" onclick="openTab('powder_glue.html', this)">2. Powder &amp; Glue</button>
+    <button id="tabQc" onclick="openTab('qc_lab.html', this)">3. QC Lab Report</button>
   </nav>
 
   <iframe id="erp-frame" src="" onload="applyPermissions()"></iframe>
 
   <script>
-    const USERS_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX2VycF91c2Vycy5qc29u");
-    let usersList = [{ u: "admin", p: "kmi786", r: "admin" }];
+    const USERS_URL = "https://firebaseio.com";
+    const LOCAL_USERS_KEY = "kmi_erp_users_cache";
+    const SAVED_CRED_KEY = "kmi_erp_saved_login";
+    const ACTIVE_SESSION_KEY = "kmi_erp_active_user";
+
+    let usersList = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[{"u":"admin","p":"kmi786","r":"admin","files":["prod","pow","qc"]}]');
     let currentUser = null;
 
-    // Load users from Firebase Cloud
-    fetch(USERS_URL).then(r => r.json()).then(data => {
-      if (Array.isArray(data) && data.length > 0) {
-        usersList = data;
-      } else {
-        saveUsersCloud();
-      }
-    }).catch(() => {});
+    // Normalize legacy users without files array
+    usersList = usersList.map(x => ({
+      ...x,
+      files: Array.isArray(x.files) ? x.files : ["prod", "pow", "qc"]
+    }));
+
+    // Load latest users list from Firebase Cloud
+    fetch(USERS_URL)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          usersList = data.map(x => ({
+            ...x,
+            files: Array.isArray(x.files) ? x.files : ["prod", "pow", "qc"]
+          }));
+          localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(usersList));
+          if (currentUser) {
+            const refreshed = usersList.find(x => x.u.toLowerCase() === currentUser.u.toLowerCase());
+            if (refreshed) applyUserAccess(refreshed);
+          }
+        } else {
+          saveUsersCloud();
+        }
+      })
+      .catch(() => {});
 
     function saveUsersCloud() {
+      localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(usersList));
       fetch(USERS_URL, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(usersList)
-      });
+      }).catch(() => {});
+    }
+
+    function applyUserAccess(found) {
+      currentUser = found;
+      const allowed = found.r === "admin" ? ["prod", "pow", "qc"] : (found.files || []);
+
+      const btnProd = document.getElementById("tabProd");
+      const btnPow = document.getElementById("tabPow");
+      const btnQc = document.getElementById("tabQc");
+
+      btnProd.style.display = allowed.includes("prod") ? "block" : "none";
+      btnPow.style.display = allowed.includes("pow") ? "block" : "none";
+      btnQc.style.display = allowed.includes("qc") ? "block" : "none";
+
+      document.getElementById("loginModal").style.display = "none";
+      document.getElementById("uBadge").innerText = found.u + " (" + (found.r === "readonly" ? "Read-Only" : found.r.toUpperCase()) + ")";
+      document.getElementById("admBtn").style.display = (found.r === "admin") ? "inline-block" : "none";
+
+      // Open first allowed tab automatically
+      const frame = document.getElementById("erp-frame");
+      document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
+
+      if (allowed.includes("prod")) {
+        btnProd.classList.add("active");
+        if (!frame.src.endsWith("production_sorting.html")) frame.src = "production_sorting.html";
+      } else if (allowed.includes("pow")) {
+        btnPow.classList.add("active");
+        if (!frame.src.endsWith("powder_glue.html")) frame.src = "powder_glue.html";
+      } else if (allowed.includes("qc")) {
+        btnQc.classList.add("active");
+        if (!frame.src.endsWith("qc_lab.html")) frame.src = "qc_lab.html";
+      } else {
+        frame.src = "";
+        alert("No HTML module is assigned to your account. Please contact Admin.");
+      }
     }
 
     function doLogin() {
       const u = document.getElementById("lUser").value.trim().toLowerCase();
       const p = document.getElementById("lPass").value.trim();
+      const remember = document.getElementById("rememberMe").checked;
+
       const found = usersList.find(x => x.u.toLowerCase() === u && x.p === p);
       if (!found) {
         document.getElementById("lErr").style.display = "block";
         return;
       }
       document.getElementById("lErr").style.display = "none";
-      currentUser = found;
-      document.getElementById("loginModal").style.display = "none";
-      document.getElementById("uBadge").innerText = found.u + " (" + (found.r === "readonly" ? "Read-Only" : found.r.toUpperCase()) + ")";
-      document.getElementById("admBtn").style.display = (found.r === "admin") ? "inline-block" : "none";
-      document.getElementById("erp-frame").src = "production_sorting.html";
+
+      if (remember) {
+        localStorage.setItem(SAVED_CRED_KEY, JSON.stringify({ u: found.u, p: found.p }));
+      } else {
+        localStorage.removeItem(SAVED_CRED_KEY);
+      }
+      sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(found));
+      applyUserAccess(found);
     }
 
     function doLogout() {
       currentUser = null;
+      sessionStorage.removeItem(ACTIVE_SESSION_KEY);
       document.getElementById("erp-frame").src = "";
-      document.getElementById("lUser").value = "";
-      document.getElementById("lPass").value = "";
+      // Keep saved credentials filled in boxes if user had Remember Me checked
+      try {
+        const saved = JSON.parse(localStorage.getItem(SAVED_CRED_KEY) || "null");
+        document.getElementById("lUser").value = saved ? saved.u : "";
+        document.getElementById("lPass").value = saved ? saved.p : "";
+      } catch (e) {
+        document.getElementById("lUser").value = "";
+        document.getElementById("lPass").value = "";
+      }
       document.getElementById("loginModal").style.display = "flex";
     }
 
     function openTab(page, btn) {
+      if (!currentUser) return;
+      const allowed = currentUser.r === "admin" ? ["prod", "pow", "qc"] : (currentUser.files || []);
+      if (page === "production_sorting.html" && !allowed.includes("prod")) return;
+      if (page === "powder_glue.html" && !allowed.includes("pow")) return;
+      if (page === "qc_lab.html" && !allowed.includes("qc")) return;
+
       document.getElementById("erp-frame").src = page;
-      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
     }
 
-    // Enforce Read-Only Mode inside active ERP iframe
     function applyPermissions() {
       if (!currentUser || currentUser.r !== "readonly") return;
       try {
@@ -149,8 +250,7 @@
         const style = doc.createElement("style");
         style.innerHTML = `
           input, select, textarea { pointer-events: none !important; background: #f8fafc !important; }
-          button { display: none !important; }
-          .no-print button { display: none !important; }
+          button:not(#syncNowBtn):not(#waShareBtn) { display: none !important; }
         `;
         doc.head.appendChild(style);
       } catch (e) {}
@@ -165,13 +265,32 @@
       const u = document.getElementById("nUser").value.trim();
       const p = document.getElementById("nPass").value.trim();
       const r = document.getElementById("nRole").value;
+      const files = [];
+      if (document.getElementById("accProd").checked) files.push("prod");
+      if (document.getElementById("accPow").checked) files.push("pow");
+      if (document.getElementById("accQc").checked) files.push("qc");
+
       if (!u || !p) return alert("Enter username and password");
+      if (r !== "admin" && files.length === 0) return alert("Select at least one HTML file for this user!");
+
       usersList = usersList.filter(x => x.u.toLowerCase() !== u.toLowerCase());
-      usersList.push({ u, p, r });
+      usersList.push({ u, p, r, files: r === "admin" ? ["prod", "pow", "qc"] : files });
       saveUsersCloud();
       renderUsers();
       document.getElementById("nUser").value = "";
       document.getElementById("nPass").value = "";
+    }
+
+    function editUser(u) {
+      const found = usersList.find(x => x.u === u);
+      if (!found) return;
+      document.getElementById("nUser").value = found.u;
+      document.getElementById("nPass").value = found.p;
+      document.getElementById("nRole").value = found.r;
+      const f = found.files || ["prod", "pow", "qc"];
+      document.getElementById("accProd").checked = f.includes("prod");
+      document.getElementById("accPow").checked = f.includes("pow");
+      document.getElementById("accQc").checked = f.includes("qc");
     }
 
     function delUser(u) {
@@ -184,10 +303,37 @@
     function renderUsers() {
       const tb = document.getElementById("uTable");
       tb.innerHTML = "";
+      const names = { prod: "1.Prod&Sort", pow: "2.Powder&Glue", qc: "3.QC Lab" };
       usersList.forEach(x => {
-        tb.innerHTML += `<tr><td>${x.u}</td><td>${x.p}</td><td>${x.r}</td><td><button class="hbtn" style="background:#dc2626;" onclick="delUser('${x.u}')">Del</button></td></tr>`;
+        const badges = (x.r === "admin" ? ["prod", "pow", "qc"] : (x.files || []))
+          .map(k => `<span class="tag">${names[k] || k}</span>`).join(" ");
+        tb.innerHTML += `<tr>
+          <td><strong>${x.u}</strong></td>
+          <td>${x.p}</td>
+          <td>${x.r}</td>
+          <td>${badges}</td>
+          <td>
+            <button class="hbtn" style="background:#0284c7; padding:3px 6px;" onclick="editUser('${x.u}')">Edit</button>
+            <button class="hbtn" style="background:#dc2626; padding:3px 6px;" onclick="delUser('${x.u}')">Del</button>
+          </td>
+        </tr>`;
       });
     }
+
+    // AUTO-LOGIN ON NEXT OPEN USING SAVED CREDENTIALS
+    (function autoLoginBoot() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SAVED_CRED_KEY) || "null");
+        if (saved && saved.u && saved.p) {
+          document.getElementById("lUser").value = saved.u;
+          document.getElementById("lPass").value = saved.p;
+          const found = usersList.find(x => x.u.toLowerCase() === saved.u.toLowerCase() && x.p === saved.p);
+          if (found) {
+            applyUserAccess(found);
+          }
+        }
+      } catch (e) {}
+    })();
   </script>
 </body>
 </html>

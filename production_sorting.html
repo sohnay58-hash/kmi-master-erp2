@@ -19,7 +19,7 @@
     --muted: #64748b;
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; padding-bottom: 65px; }
   header {
     background: linear-gradient(135deg, #0f172a, #1e3a8a);
     color: #fff;
@@ -66,7 +66,6 @@
 
   .container { max-width: 1500px; margin: 20px auto; padding: 0 20px; }
 
-  /* Tabs */
   .tabs { display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
   .tab-btn {
     background: transparent; color: var(--muted); font-size: 15px; padding: 8px 16px; border-radius: 6px;
@@ -75,7 +74,6 @@
   .tab-content { display: none; }
   .tab-content.active { display: block; }
 
-  /* KPI Grid */
   .kpi-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px;
   }
@@ -87,7 +85,6 @@
   .kpi-value { font-size: 24px; font-weight: 800; margin: 6px 0 4px; color: var(--primary); }
   .kpi-sub { font-size: 12px; color: var(--muted); }
 
-  /* Card */
   .card {
     background: var(--card); border-radius: 10px; border: 1px solid var(--border);
     padding: 18px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
@@ -98,7 +95,6 @@
   }
   .card-header h2 { margin: 0; font-size: 16px; color: #0f172a; }
 
-  /* Form Grids */
   .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
   .field { display: flex; flex-direction: column; gap: 4px; }
   .field label { font-size: 12px; font-weight: 600; color: #334155; }
@@ -145,7 +141,7 @@
   .badge-blue { background: #dbeafe; color: #1e40af; }
 
   @media print {
-    .toolbar, .tabs, .no-print, button { display: none !important; }
+    .toolbar, .tabs, .no-print, #cloud-sync-bar, button { display: none !important; }
     .tab-content { display: block !important; }
     body { background: #fff; }
     .card { box-shadow: none; border: 1px solid #000; }
@@ -198,17 +194,14 @@
   </div>
 </div>
 
-<div class="container">
+<div class="container" id="prodSortWrap">
   <div class="tabs no-print">
     <button class="tab-btn active" onclick="switchTab('tabSorting', this)">🪵 Shift-Wise Sorting & Grading Report</button>
     <button class="tab-btn" onclick="switchTab('tabProduction', this)">⚙ Daily Press Production & Stoppage</button>
   </div>
 
-  <!-- =====================================================================
-       TAB 1: SHIFT-WISE SORTING REPORT (MULTI-THICKNESS GRADING & M3)
-       ===================================================================== -->
+  <!-- TAB 1: SHIFT-WISE SORTING REPORT -->
   <div id="tabSorting" class="tab-content active">
-    <!-- Sorting KPIs -->
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-title">Total Sorted Boards (Monthly)</div>
@@ -232,7 +225,6 @@
       </div>
     </div>
 
-    <!-- Sorting Entry Form -->
     <div class="card no-print">
       <div class="card-header">
         <h2>📝 Shift-Wise Sorting & Grading Entry (2+ Production Thicknesses per Shift)</h2>
@@ -262,7 +254,6 @@
           <input type="text" id="sortDailyAGradeSummary" readonly value="0.0%">
         </div>
       </div>
-
       <!-- DAY SHIFT SORTING -->
       <div class="shift-box day" style="margin-bottom:16px;">
         <div class="shift-title">
@@ -366,7 +357,6 @@
       </div>
     </div>
 
-    <!-- Thickness-Wise Monthly Sorting Summary -->
     <div class="card">
       <div class="card-header">
         <h2>📊 Thickness-Wise Sorting & Cubic Meter (m³) Summary (Selected Month)</h2>
@@ -397,7 +387,6 @@
       </div>
     </div>
 
-    <!-- Shift-Wise Sorting Ledger -->
     <div class="card">
       <div class="card-header">
         <h2>📋 Shift-Wise Sorting & Grading Ledger</h2>
@@ -430,10 +419,7 @@
       </div>
     </div>
   </div>
-
-  <!-- =====================================================================
-       TAB 2: DAILY PRESS PRODUCTION & STOPPAGE MODULE
-       ===================================================================== -->
+  <!-- TAB 2: DAILY PRESS PRODUCTION & STOPPAGE MODULE -->
   <div id="tabProduction" class="tab-content">
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -488,7 +474,6 @@
       </div>
 
       <div class="shift-grid">
-        <!-- Day Shift Prod -->
         <div class="shift-box day">
           <div class="shift-title">
             <span>☀ DAY SHIFT</span>
@@ -513,7 +498,6 @@
           </table>
         </div>
 
-        <!-- Night Shift Prod -->
         <div class="shift-box night">
           <div class="shift-title">
             <span>🌙 NIGHT SHIFT</span>
@@ -548,7 +532,6 @@
       </div>
     </div>
 
-    <!-- Daily Production Ledger -->
     <div class="card">
       <div class="card-header">
         <h2>📋 Daily Production & Stoppage Ledger</h2>
@@ -579,14 +562,21 @@
   </div>
 </div>
 
+<div id="cloud-sync-bar" style="position:fixed; bottom:12px; right:12px; background:#1e293b; color:#fff; padding:8px 14px; border-radius:8px; font-family:sans-serif; font-size:13px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.25); display:flex; align-items:center; gap:8px;">
+  <span id="cloud-dot" style="height:10px; width:10px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
+  <span id="cloud-status">Connecting to Production Cloud...</span>
+  <button id="syncNowBtn" onclick="pushToCloud()" style="background:#0284c7; color:#fff; border:none; border-radius:4px; padding:3px 8px; font-size:11px; cursor:pointer; font-weight:700;">🔄 Sync</button>
+</div>
 <script>
   const STORAGE_SORT_KEY = 'board_erp_sorting_v1';
   const STORAGE_PROD_KEY = 'board_erp_production_v1';
+  const DRAFT_SORT_KEY = 'board_erp_sorting_draft_v1';
+  const DRAFT_PROD_KEY = 'board_erp_prod_draft_v1';
+  const FIREBASE_PROD_URL = "https://firebaseio.com";
 
   let sortRecords = JSON.parse(localStorage.getItem(STORAGE_SORT_KEY) || '[]');
   let prodRecords = JSON.parse(localStorage.getItem(STORAGE_PROD_KEY) || '[]');
 
-  // Initialize Dates
   const todayStr = new Date().toISOString().split('T')[0];
   document.getElementById('sortDate').value = todayStr;
   document.getElementById('prodDate').value = todayStr;
@@ -599,9 +589,6 @@
     btn.classList.add('active');
   }
 
-  /* =========================================================================
-     SORTING MODULE LOGIC
-     ========================================================================= */
   function addSortRow(shift, data = {}) {
     const tbody = document.getElementById(shift === 'day' ? 'daySortBody' : 'nightSortBody');
     const tr = document.createElement('tr');
@@ -618,7 +605,7 @@
       <td class="grade-a-cell s-agrade">0</td>
       <td class="grade-a-cell s-apct">0.0%</td>
       <td class="m3-cell s-m3">0.000</td>
-      <td><button class="btn-danger btn-sm" onclick="this.closest('tr').remove(); recalcSortForm();">✕</button></td>
+      <td><button class="btn-danger btn-sm" onclick="this.closest('tr').remove(); recalcSortForm(); saveAllDrafts();">✕</button></td>
     `;
     tbody.appendChild(tr);
     recalcSortForm();
@@ -679,7 +666,6 @@
 
     return { rows, sumAraw, sumAL, sumSL, sumSB, sumB, sumC, sumBurst, sumPcs, sumAGrade, totAPct, sumM3 };
   }
-
   function recalcSortForm() {
     const day = calcShiftSortTable('day');
     const night = calcShiftSortTable('night');
@@ -702,9 +688,9 @@
 
   function resetSortForm() {
     document.getElementById('editSortId').value = '';
+    localStorage.removeItem(DRAFT_SORT_KEY);
     document.getElementById('daySortBody').innerHTML = '';
     document.getElementById('nightSortBody').innerHTML = '';
-    // Default 2 thickness rows per shift ready for input
     addSortRow('day'); addSortRow('day');
     addSortRow('night'); addSortRow('night');
   }
@@ -741,6 +727,8 @@
 
     sortRecords.sort((a, b) => b.date.localeCompare(a.date));
     localStorage.setItem(STORAGE_SORT_KEY, JSON.stringify(sortRecords));
+    localStorage.removeItem(DRAFT_SORT_KEY);
+    pushToCloud();
     resetSortForm();
     renderAll();
   }
@@ -762,6 +750,7 @@
     if (!confirm('Delete this shift sorting record?')) return;
     sortRecords = sortRecords.filter(r => r.id !== id);
     localStorage.setItem(STORAGE_SORT_KEY, JSON.stringify(sortRecords));
+    pushToCloud();
     renderAll();
   }
 
@@ -812,7 +801,6 @@
     document.getElementById('kpiSortBurst').textContent = mBurstPcs.toLocaleString();
     document.getElementById('kpiSortBurstPct').textContent = `${burstPct.toFixed(1)}% of Total Sorted`;
 
-    // Render Thickness Summary
     const tBody = document.getElementById('monthlySortThicknessBody');
     const thickList = Object.values(thickMap).sort((a, b) => a.thick - b.thick);
     if (thickList.length === 0) {
@@ -841,7 +829,6 @@
       }).join('');
     }
 
-    // Render Shift-Wise Sorting Ledger
     const lBody = document.getElementById('sortLedgerBody');
     document.getElementById('sortLedgerCount').textContent = `${filtered.length} Days / ${ledgerRows.length} Shift Rows`;
     if (ledgerRows.length === 0) {
@@ -870,10 +857,6 @@
       `).join('');
     }
   }
-
-  /* =========================================================================
-     DAILY PRESS PRODUCTION & STOPPAGE LOGIC
-     ========================================================================= */
   function addProdThickRow(shift, data = {}) {
     const tbody = document.getElementById(shift === 'day' ? 'dayProdThickBody' : 'nightProdThickBody');
     const tr = document.createElement('tr');
@@ -882,7 +865,7 @@
       <td><input type="number" min="0" class="p-press" value="${data.press || ''}" placeholder="0" oninput="recalcProdForm()"></td>
       <td><input type="number" step="0.1" min="0" class="p-hrs" value="${data.hrs || ''}" placeholder="Opt" oninput="recalcProdForm()"></td>
       <td class="calc-cell p-boards">0</td>
-      <td><button class="btn-danger btn-sm" onclick="this.closest('tr').remove(); recalcProdForm();">✕</button></td>
+      <td><button class="btn-danger btn-sm" onclick="this.closest('tr').remove(); recalcProdForm(); saveAllDrafts();">✕</button></td>
     `;
     tbody.appendChild(tr);
     recalcProdForm();
@@ -905,7 +888,7 @@
       <td><input type="number" min="0" max="12" class="st-hrs" value="${data.hrs || 0}" oninput="recalcProdForm()"></td>
       <td><input type="number" min="0" max="59" class="st-mins" value="${data.mins || 0}" oninput="recalcProdForm()"></td>
       <td><input type="text" class="st-detail" value="${data.detail || ''}" placeholder="Reason"></td>
-      <td><button class="btn-danger btn-sm" onclick="this.closest('tr').remove(); recalcProdForm();">✕</button></td>
+      <td><button class="btn-danger btn-sm" onclick="this.closest('tr').remove(); recalcProdForm(); saveAllDrafts();">✕</button></td>
     `;
     tbody.appendChild(tr);
   }
@@ -967,6 +950,7 @@
 
   function resetProdForm() {
     document.getElementById('editProdId').value = '';
+    localStorage.removeItem(DRAFT_PROD_KEY);
     document.getElementById('dayProdThickBody').innerHTML = '';
     document.getElementById('nightProdThickBody').innerHTML = '';
     document.getElementById('dayStopBody').innerHTML = '';
@@ -997,6 +981,8 @@
     }
     prodRecords.sort((a, b) => b.date.localeCompare(a.date));
     localStorage.setItem(STORAGE_PROD_KEY, JSON.stringify(prodRecords));
+    localStorage.removeItem(DRAFT_PROD_KEY);
+    pushToCloud();
     resetProdForm();
     renderAll();
   }
@@ -1005,9 +991,9 @@
     if (!confirm('Delete this production record?')) return;
     prodRecords = prodRecords.filter(r => r.id !== id);
     localStorage.setItem(STORAGE_PROD_KEY, JSON.stringify(prodRecords));
+    pushToCloud();
     renderAll();
   }
-
   function renderProdReports() {
     const month = document.getElementById('reportMonth').value;
     const filtered = prodRecords.filter(r => !month || r.date.startsWith(month));
@@ -1055,9 +1041,6 @@
     }
   }
 
-  /* =========================================================================
-     EXPORT / BACKUP / RESTORE
-     ========================================================================= */
   function exportAllCSV() {
     const month = document.getElementById('reportMonth').value;
     const filtered = sortRecords.filter(r => !month || r.date.startsWith(month));
@@ -1096,6 +1079,7 @@
         if (parsed.prodRecords) prodRecords = parsed.prodRecords;
         localStorage.setItem(STORAGE_SORT_KEY, JSON.stringify(sortRecords));
         localStorage.setItem(STORAGE_PROD_KEY, JSON.stringify(prodRecords));
+        pushToCloud();
         renderAll();
         alert('ERP Backup Restored Successfully!');
       } catch (err) {
@@ -1105,93 +1089,193 @@
     reader.readAsText(file);
   }
 
+  function saveAllDrafts() {
+    if (!document.getElementById('editSortId').value) {
+      const sDraft = {
+        date: document.getElementById('sortDate').value,
+        segment: document.getElementById('sortSegment').value,
+        day: calcShiftSortTable('day').rows,
+        night: calcShiftSortTable('night').rows
+      };
+      localStorage.setItem(DRAFT_SORT_KEY, JSON.stringify(sDraft));
+    }
+    if (!document.getElementById('editProdId').value) {
+      const calc = recalcProdForm();
+      const pDraft = {
+        date: document.getElementById('prodDate').value,
+        segment: document.getElementById('prodSegment').value,
+        day: calc.d,
+        night: calc.n
+      };
+      localStorage.setItem(DRAFT_PROD_KEY, JSON.stringify(pDraft));
+    }
+  }
+
+  function loadAllDrafts() {
+    try {
+      const sd = JSON.parse(localStorage.getItem(DRAFT_SORT_KEY) || 'null');
+      if (sd && ((sd.day && sd.day.length) || (sd.night && sd.night.length))) {
+        if (sd.date) document.getElementById('sortDate').value = sd.date;
+        if (sd.segment) document.getElementById('sortSegment').value = sd.segment;
+        document.getElementById('daySortBody').innerHTML = '';
+        document.getElementById('nightSortBody').innerHTML = '';
+        (sd.day.length ? sd.day : [{}, {}]).forEach(r => addSortRow('day', r));
+        (sd.night.length ? sd.night : [{}, {}]).forEach(r => addSortRow('night', r));
+      }
+    } catch (e) {}
+
+    try {
+      const pd = JSON.parse(localStorage.getItem(DRAFT_PROD_KEY) || 'null');
+      if (pd && ((pd.day && (pd.day.thicks.length || pd.day.stops.length)) || (pd.night && (pd.night.thicks.length || pd.night.stops.length)))) {
+        if (pd.date) document.getElementById('prodDate').value = pd.date;
+        if (pd.segment) document.getElementById('prodSegment').value = pd.segment;
+        document.getElementById('dayProdThickBody').innerHTML = '';
+        document.getElementById('nightProdThickBody').innerHTML = '';
+        document.getElementById('dayStopBody').innerHTML = '';
+        document.getElementById('nightStopBody').innerHTML = '';
+        (pd.day.thicks.length ? pd.day.thicks : [{}]).forEach(r => addProdThickRow('day', r));
+        (pd.night.thicks.length ? pd.night.thicks : [{}]).forEach(r => addProdThickRow('night', r));
+        (pd.day.stops || []).forEach(r => addStopRow('day', r));
+        (pd.night.stops || []).forEach(r => addStopRow('night', r));
+        recalcProdForm();
+      }
+    } catch (e) {}
+  }
+
+  document.getElementById('prodSortWrap').addEventListener('input', saveAllDrafts);
+  document.getElementById('prodSortWrap').addEventListener('change', saveAllDrafts);
+
+  const statusText = document.getElementById("cloud-status");
+  const statusDot = document.getElementById("cloud-dot");
+
+  function pullFromCloud() {
+    fetch(FIREBASE_PROD_URL)
+      .then(res => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(cloudData => {
+        if (cloudData && typeof cloudData === "object") {
+          if (cloudData[STORAGE_SORT_KEY]) {
+            sortRecords = typeof cloudData[STORAGE_SORT_KEY] === 'string'
+              ? JSON.parse(cloudData[STORAGE_SORT_KEY])
+              : cloudData[STORAGE_SORT_KEY];
+            localStorage.setItem(STORAGE_SORT_KEY, JSON.stringify(sortRecords));
+          }
+          if (cloudData[STORAGE_PROD_KEY]) {
+            prodRecords = typeof cloudData[STORAGE_PROD_KEY] === 'string'
+              ? JSON.parse(cloudData[STORAGE_PROD_KEY])
+              : cloudData[STORAGE_PROD_KEY];
+            localStorage.setItem(STORAGE_PROD_KEY, JSON.stringify(prodRecords));
+          }
+          renderAll();
+          statusText.innerText = "Production Cloud Synced";
+          statusDot.style.background = "#22c55e";
+        } else if (sortRecords.length > 0 || prodRecords.length > 0) {
+          pushToCloud();
+        } else {
+          statusText.innerText = "Cloud Ready";
+          statusDot.style.background = "#22c55e";
+        }
+      })
+      .catch(err => {
+        statusText.innerText = "Offline (" + err.message + ")";
+        statusDot.style.background = "#ef4444";
+      });
+  }
+
+  function pushToCloud() {
+    statusText.innerText = "Saving...";
+    const payload = {};
+    payload[STORAGE_SORT_KEY] = JSON.stringify(sortRecords);
+    payload[STORAGE_PROD_KEY] = JSON.stringify(prodRecords);
+
+    fetch(FIREBASE_PROD_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(res => {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      statusText.innerText = "Saved to Cloud";
+      statusDot.style.background = "#22c55e";
+    })
+    .catch(err => {
+      statusText.innerText = "Cloud Save Failed (" + err.message + ")";
+      statusDot.style.background = "#ef4444";
+    });
+  }
+
   function renderAll() {
     renderSortingReports();
     renderProdReports();
   }
 
-  // Boot
   resetSortForm();
   resetProdForm();
+  loadAllDrafts();
   renderAll();
+  pullFromCloud();
 </script>
-<!-- KMI-PRODUCTION AUTOMATIC CLOUD SYNC (PRODUCTION & SORTING MODULE) -->
-<div id="cloud-sync-bar" style="position:fixed; bottom:12px; right:12px; background:#1e293b; color:#fff; padding:8px 14px; border-radius:8px; font-family:sans-serif; font-size:13px; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.25); display:flex; align-items:center; gap:8px;">
-  <span id="cloud-dot" style="height:10px; width:10px; background:#f59e0b; border-radius:50%; display:inline-block;"></span>
-  <span id="cloud-status">Connecting to Production Cloud...</span>
-</div>
+<style>
+@media print {
+  @page { size: A4 landscape; margin: 6mm; }
+  html, body, .container, .card, .table-wrap, table {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 0 8px 0 !important;
+  }
+  .kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px !important;
+  }
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9px !important;
+  }
+  th, td {
+    padding: 3px 2px !important;
+    white-space: normal !important;
+    border: 1px solid #000 !important;
+  }
+  .toolbar, .tabs, .no-print, #cloud-sync-bar { display: none !important; }
+}
+</style>
 
 <script>
-  const FIREBASE_PROD_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX3Byb2R1Y3Rpb25fc29ydGluZ19kYXRhLmpzb24=");
-  const statusText = document.getElementById("cloud-status");
-  const statusDot = document.getElementById("cloud-dot");
-
-  // 1. Pull latest Production & Sorting data from Firebase on open
-  fetch(FIREBASE_PROD_URL)
-    .then(res => {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
-    .then(cloudData => {
-      if (cloudData && typeof cloudData === "object") {
-        let updated = false;
-        Object.keys(cloudData).forEach((k) => {
-          if (localStorage.getItem(k) !== cloudData[k]) {
-            localStorage.setItem(k, cloudData[k]);
-            updated = true;
-          }
-        });
-        statusText.innerText = "Production Cloud Synced";
-        statusDot.style.background = "#22c55e";
-        if (updated) location.reload();
-      } else {
-        pushToCloud();
-      }
-    })
-    .catch(err => {
-      statusText.innerText = "Offline / Blocked (" + err.message + ")";
-      statusDot.style.background = "#ef4444";
-    });
-
-  // 2. Automatically save to Firebase whenever you add, edit, or delete records
-  function pushToCloud() {
-    const payload = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      payload[key] = localStorage.getItem(key);
-    }
-    if (Object.keys(payload).length > 0) {
-      fetch(FIREBASE_PROD_URL, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-      .then(res => {
-        if (!res.ok) throw new Error("Save failed");
-        statusText.innerText = "Saved to Cloud";
-        statusDot.style.background = "#22c55e";
-      })
-      .catch(() => {
-        statusText.innerText = "Cloud Save Failed";
-        statusDot.style.background = "#ef4444";
-      });
-    } else {
-      statusText.innerText = "Cloud Ready (Waiting for data)";
-      statusDot.style.background = "#22c55e";
-    }
+(function() {
+  const bg = document.querySelector(".btn-group");
+  if (bg && !document.getElementById("waShareBtn")) {
+    const btn = document.createElement("button");
+    btn.id = "waShareBtn";
+    btn.type = "button";
+    btn.innerText = "📲 Share WhatsApp";
+    btn.style.cssText = "background:#25D366; color:#ffffff;";
+    btn.onclick = function() {
+      const m = document.getElementById("reportMonth")?.value || "All";
+      const sBds = document.getElementById("kpiSortBoards")?.innerText || "0";
+      const sM3 = document.getElementById("kpiSortM3")?.innerText || "0";
+      const aPct = document.getElementById("kpiSortAGradePct")?.innerText || "0%";
+      const burst = document.getElementById("kpiSortBurst")?.innerText || "0";
+      const pBds = document.getElementById("kpiProdBoards")?.innerText || "0";
+      const eff = document.getElementById("kpiEff")?.innerText || "0%";
+      const stop = document.getElementById("kpiStopTime")?.innerText || "0h";
+      const msg = `*🏭 KMI BOARD PLANT — PRODUCTION & SORTING REPORT*\n` +
+                  `📅 Month: *${m}*\n` +
+                  `🪵 Sorted Boards: *${sBds}* (${sM3})\n` +
+                  `✅ A-Grade %: *${aPct}* | ❌ Burst: *${burst}*\n` +
+                  `⚙ Press Boards: *${pBds}*\n` +
+                  `⚡ Running Eff: *${eff}* | ⏱ Stoppage: *${stop}*`;
+      window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+    };
+    bg.appendChild(btn);
   }
-
-  const origSet = localStorage.setItem;
-  localStorage.setItem = function(key, val) {
-    origSet.apply(this, arguments);
-    pushToCloud();
-  };
-
-  const origRemove = localStorage.removeItem;
-  localStorage.removeItem = function(key) {
-    origRemove.apply(this, arguments);
-    pushToCloud();
-  };
+})();
 </script>
 
 </body>
