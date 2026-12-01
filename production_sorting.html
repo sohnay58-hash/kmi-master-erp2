@@ -572,7 +572,8 @@
   const STORAGE_PROD_KEY = 'board_erp_production_v1';
   const DRAFT_SORT_KEY = 'board_erp_sorting_draft_v1';
   const DRAFT_PROD_KEY = 'board_erp_prod_draft_v1';
-  const FIREBASE_PROD_URL = "https://firebaseio.com";
+  const FIREBASE_PROD_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX3Byb2R1Y3Rpb25fc29ydGluZ19kYXRhLmpzb24=");
+
 
   let sortRecords = JSON.parse(localStorage.getItem(STORAGE_SORT_KEY) || '[]');
   let prodRecords = JSON.parse(localStorage.getItem(STORAGE_PROD_KEY) || '[]');
@@ -1271,7 +1272,7 @@
                   `✅ A-Grade %: *${aPct}* | ❌ Burst: *${burst}*\n` +
                   `⚙ Press Boards: *${pBds}*\n` +
                   `⚡ Running Eff: *${eff}* | ⏱ Stoppage: *${stop}*`;
-      window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+     window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
     };
     bg.appendChild(btn);
   }

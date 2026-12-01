@@ -295,7 +295,8 @@ function clearDraft() {
 document.getElementById("qcFormWrap").addEventListener("input", saveDraft);
 document.getElementById("qcFormWrap").addEventListener("change", saveDraft);
 
-const KEY="kmi_qc_v8", URL_QC="https://firebaseio.com";
+const KEY="kmi_qc_v8", URL_QC=atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX3FjX2xhYl9kYXRhLmpzb24=");
+
 const getL=()=>JSON.parse(localStorage.getItem(KEY)||"[]");
 
 function saveRep(){
@@ -445,6 +446,7 @@ render();
                   `🔗 Avg IB: *${ib} N/mm²*\n` +
                   `💧 Avg Moisture: *${mo}*`;
       window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+
     };
     btns.appendChild(btn);
   }
