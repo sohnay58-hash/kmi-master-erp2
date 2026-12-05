@@ -190,7 +190,11 @@
     <button class="btn-secondary" onclick="backupJSON()">💾 Backup JSON</button>
     <button class="btn-secondary" onclick="document.getElementById('restoreFile').click()">📂 Restore</button>
     <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreJSON(event)">
-    <button class="btn-primary" onclick="window.print()">🖨 Print Report</button>
+    <label style="font-size:12px;font-weight:700;">Print:</label>
+    <select id="printReportType" style="padding:7px;border:1px solid var(--border);border-radius:6px;">
+      <option value="combined" selected>Combined Report (Production + Sorting + Stoppage)</option><option value="stoppage">Stoppage Report</option><option value="production">Production Report</option><option value="sorting">Sorting Report</option>
+    </select>
+    <button class="btn-primary" onclick="printSelectedReport()">🖨 Print Selected Report</button>
   </div>
 </div>
 
@@ -437,13 +441,39 @@
         <div class="kpi-value" id="kpiStopTime" style="color:#dc2626;">0h 00m</div>
         <div class="kpi-sub">Across Day & Night shifts</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Total Press Boards Produced</div>
-        <div class="kpi-value" id="kpiProdBoards">0</div>
-        <div class="kpi-sub" id="kpiProdPresses">0 Total Presses</div>
-      </div>
     </div>
 
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-title">Monthly Production — Total Boards</div><div class="kpi-value" id="kpiMonthlyBoards">0</div><div class="kpi-sub">Press production for selected month</div><div id="monthlyBoardsByThickness" style="margin-top:9px;font-size:12px;line-height:1.7;border-top:1px solid #e2e8f0;padding-top:7px;">Thickness-wise boards will appear here.</div></div>
+      <div class="kpi-card"><div class="kpi-title">Monthly Production — Total Volume</div><div class="kpi-value" id="kpiMonthlyM3" style="color:#0f766e;">0.000 m³</div><div class="kpi-sub">Calculated by thickness and board size</div><div id="monthlyVolumeByThickness" style="margin-top:9px;font-size:12px;line-height:1.7;border-top:1px solid #e2e8f0;padding-top:7px;">Thickness-wise volume will appear here.</div></div>
+      <div class="kpi-card"><div class="kpi-title">Total Glue Consumption (Selected Month)</div><div class="kpi-value" id="kpiGlueConsumption" style="color:#d97706;">0.000 kg</div><div class="kpi-sub">Produced boards × shift average glue per board</div><div id="monthlyGlueByThickness" style="margin-top:9px;font-size:12px;line-height:1.7;border-top:1px solid #e2e8f0;padding-top:7px;">Thickness-wise average glue will appear here.</div></div>
+      <div class="kpi-card" style="grid-column:span 2;"><div class="kpi-title">Segment-Wise Production (Selected Month)</div><div id="segmentProductionFront" style="font-weight:700;line-height:1.9;">No production recorded.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>📊 Monthly Production — Thickness-Wise Summary</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>Thickness (mm)</th><th>Total Presses</th><th>Total Boards</th><th>Production (m³)</th></tr></thead><tbody id="monthlyProdThicknessBody"><tr><td colspan="4">No production data for selected month.</td></tr></tbody></table></div>
+    </div>
+    <div class="card" id="productionReportCard">
+      <div class="card-header"><h2>📈 Production Report — Shift / Thickness / Duration</h2></div>
+      <div class="form-row no-print">
+        <div class="field"><label>Duration</label><select id="prodReportPeriod"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="annually">Annually</option></select></div>
+        <div class="field"><label>Reference Date</label><input type="date" id="prodReportDate"></div>
+        <div class="field"><label>Shift</label><select id="prodReportShift"><option value="all">Both Shifts</option><option value="day">Day Shift</option><option value="night">Night Shift</option></select></div>
+        <div class="field"><label>Thickness</label><select id="prodReportThickness"><option value="all">All Thicknesses</option></select></div>
+      </div>
+      <div class="summary-strip"><div><span>Production Boards</span><strong id="prodReportBoards">0</strong></div><div><span>Total Presses</span><strong id="prodReportPresses">0</strong></div><div><span>Volume</span><strong id="prodReportM3">0.000 m³</strong></div><div><span>Selected Period</span><strong id="prodReportRange">—</strong></div></div>
+      <div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>Date</th><th>Shift</th><th>Segment</th><th>Thickness</th><th>Presses</th><th>Boards</th><th>Volume (m³)</th></tr></thead><tbody id="prodReportBody"><tr><td colspan="7">No production data.</td></tr></tbody></table></div>
+    </div>
+    <div class="card" id="departmentStoppageReportCard">
+      <div class="card-header"><h2>🏭 Department-Wise Stoppage Report</h2></div>
+      <div class="form-row">
+        <div class="field"><label>Department</label><select id="stopReportDept"><option value="All">All Departments</option><option>Mechanical</option><option>Electrical</option><option>Production</option><option>PLC</option><option>Instrument</option><option>Boiler / Thermal</option><option>Maintenance</option><option>Power House</option><option>Wapda</option></select></div>
+        <div class="field"><label>Report Period</label><select id="stopReportPeriod"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="annually">Annually</option></select></div>
+        <div class="field"><label>Reference Date</label><input type="date" id="stopReportDate"></div>
+      </div>
+      <div class="summary-strip"><div><span>Selected Department(s) Stoppage</span><strong id="deptStopTotal">0h 00m</strong></div><div><span>Stoppage Entries</span><strong id="deptStopEntries">0</strong></div><div><span>Period</span><strong id="deptStopRange">—</strong></div></div>
+      <div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>Date</th><th>Shift</th><th>Department</th><th>Stoppage</th><th>Reason / Detail</th></tr></thead><tbody id="deptStopReportBody"><tr><td colspan="5">No stoppage data.</td></tr></tbody></table></div>
+    </div>
     <div class="card no-print">
       <div class="card-header">
         <h2>📝 Daily Press Production, Shift Thickness & Stoppage Entry</h2>
@@ -468,16 +498,45 @@
           <input type="text" id="totPressAuto" readonly value="0">
         </div>
         <div class="field">
-          <label>Segment (Both Shifts)</label>
-          <input type="text" id="prodSegment" value="Standard">
+          <label>Current Segment (Auto — carries forward)</label>
+          <input type="text" id="prodSegment" value="Standard" readonly>
+        </div>
+        <div class="field">
+          <label>Day Shift Avg Glue / Board (kg)</label>
+          <input type="number" id="dayAvgGlue" min="0" step="0.001" value="0" oninput="recalcProdForm()" placeholder="kg per board">
+        </div>
+        <div class="field">
+          <label>Night Shift Avg Glue / Board (kg)</label>
+          <input type="number" id="nightAvgGlue" min="0" step="0.001" value="0" oninput="recalcProdForm()" placeholder="kg per board">
         </div>
       </div>
+      <div class="card" style="background:#f8fafc;border:1px solid #bfdbfe;">
+        <div class="card-header"><h2>Segment Change History</h2><span class="badge badge-blue">Shift-wise allocation</span></div>
+        <p style="font-size:12px;color:#475569;margin-top:0;">For each shift, choose Existing Segment or Segment Change below. When Segment Change is selected, enter the exact date/time, new segment name and presses completed before the change. The remaining presses in that shift are counted against the new segment.</p>
+        <div class="table-wrap"><table><thead><tr><th>Change Date & Time</th><th>Shift</th><th>From Segment</th><th>To Segment</th><th>Presses in Closed Segment</th><th class="no-print">Action</th></tr></thead><tbody id="segmentChangeBody"><tr><td colspan="6">No segment changes recorded.</td></tr></tbody></table></div>
+      </div>
 
+      <div class="card no-print" style="background:#f8fafc;border:1px solid #cbd5e1;">
+        <div class="card-header"><h2>⚙ Stoppage Department Settings</h2></div>
+        <div class="form-row" style="margin-bottom:0;align-items:end;">
+          <div class="field"><label>Add New Department</label><input type="text" id="newStopDepartment" placeholder="Enter department name"></div>
+          <div class="field" style="justify-content:end;"><button type="button" class="btn-primary" onclick="addStopDepartment()">＋ Add Department</button></div>
+          <div class="field"><label>Available Departments</label><div id="stopDepartmentList" style="padding:8px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;min-height:34px;">Mechanical, Electrical, Production, PLC, Instrument, Boiler / Thermal, Maintenance, Power House, Wapda</div></div>
+        </div>
+      </div>
       <div class="shift-grid">
         <div class="shift-box day">
           <div class="shift-title">
             <span>☀ DAY SHIFT</span>
             <span id="dayRunBadge" class="badge badge-amber">Run: 12h 00m | Eff: 100.0%</span>
+          </div>
+          <div class="form-row" style="margin:8px 0;padding:8px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;">
+            <div class="field"><label>Day Shift Segment Selection</label><select id="daySegmentMode" onchange="toggleShiftSegmentFields('day')"><option value="existing">Existing Segment</option><option value="change">Segment Change</option></select></div>
+            <div class="field" id="daySegChangeFields" style="display:none;"><label>Change Date & Time</label><input type="datetime-local" id="daySegChangeDateTime"></div>
+            <div class="field" id="daySegNameField" style="display:none;"><label>New Segment Name</label><input type="text" id="daySegChangeName" placeholder="e.g. HMR / E1 / Standard"></div>
+            <div class="field" id="daySegPressField" style="display:none;"><label>Presses before change</label><input type="number" min="0" step="1" id="daySegChangePresses" placeholder="Closed segment presses"></div>
+            <div class="field" id="daySegAddField" style="display:none;justify-content:end;"><button type="button" class="btn-primary btn-sm" onclick="recordShiftSegmentChange('day')">＋ Add Segment Change</button></div>
+            <div class="field"><label>Segment counted for this shift</label><input type="text" id="dayCurrentSegmentLabel" readonly value="Standard"></div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <strong>📏 Thickness Runs</strong>
@@ -502,6 +561,14 @@
           <div class="shift-title">
             <span>🌙 NIGHT SHIFT</span>
             <span id="nightRunBadge" class="badge badge-blue">Run: 12h 00m | Eff: 100.0%</span>
+          </div>
+          <div class="form-row" style="margin:8px 0;padding:8px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;">
+            <div class="field"><label>Night Shift Segment Selection</label><select id="nightSegmentMode" onchange="toggleShiftSegmentFields('night')"><option value="existing">Existing Segment</option><option value="change">Segment Change</option></select></div>
+            <div class="field" id="nightSegChangeFields" style="display:none;"><label>Change Date & Time</label><input type="datetime-local" id="nightSegChangeDateTime"></div>
+            <div class="field" id="nightSegNameField" style="display:none;"><label>New Segment Name</label><input type="text" id="nightSegChangeName" placeholder="e.g. HMR / E1 / Standard"></div>
+            <div class="field" id="nightSegPressField" style="display:none;"><label>Presses before change</label><input type="number" min="0" step="1" id="nightSegChangePresses" placeholder="Closed segment presses"></div>
+            <div class="field" id="nightSegAddField" style="display:none;justify-content:end;"><button type="button" class="btn-primary btn-sm" onclick="recordShiftSegmentChange('night')">＋ Add Segment Change</button></div>
+            <div class="field"><label>Segment counted for this shift</label><input type="text" id="nightCurrentSegmentLabel" readonly value="Standard"></div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <strong>📏 Thickness Runs</strong>
@@ -528,7 +595,8 @@
         <div><span>Total Stoppage</span><strong id="stripProdStop">0h 00m</strong></div>
         <div><span>Total Running Time</span><strong id="stripProdRun">24h 00m</strong></div>
         <div><span>Daily Efficiency %</span><strong id="stripProdEff">100.0%</strong></div>
-        <button class="btn-success" onclick="saveProdRecord()">✔ Save Daily Production Record</button>
+        <div><span>Total Glue Consumption</span><strong id="stripGlueConsumption">0.000 kg</strong></div>
+        <button type="button" id="saveProdRecordBtn" class="btn-success">✔ Save Daily Production Record</button><span id="prodSaveStatus" role="status" aria-live="polite" style="font-size:12px;font-weight:600;"></span>
       </div>
     </div>
 
@@ -546,6 +614,7 @@
               <th>Night Press</th>
               <th>Total Press</th>
               <th>Boards Produced</th>
+              <th>Glue Consumption (kg)</th>
               <th>Thickness Breakdown</th>
               <th>Total Run</th>
               <th>Total Stop</th>
@@ -554,7 +623,7 @@
             </tr>
           </thead>
           <tbody id="prodLedgerBody">
-            <tr><td colspan="10">No production records found for selected month.</td></tr>
+            <tr><td colspan="11">No production records found for selected month.</td></tr>
           </tbody>
         </table>
       </div>
@@ -572,11 +641,18 @@
   const STORAGE_PROD_KEY = 'board_erp_production_v1';
   const DRAFT_SORT_KEY = 'board_erp_sorting_draft_v1';
   const DRAFT_PROD_KEY = 'board_erp_prod_draft_v1';
+  const STOP_DEPTS_KEY = 'board_erp_stop_departments_v1';
+  const DEFAULT_STOP_DEPTS = ['Mechanical','Electrical','Production','PLC','Instrument','Boiler / Thermal','Maintenance','Power House','Wapda'];
+  let stopDepartments = [...new Set([...DEFAULT_STOP_DEPTS, ...JSON.parse(localStorage.getItem(STOP_DEPTS_KEY) || '[]')])];
   const FIREBASE_PROD_URL = atob("aHR0cHM6Ly9rbWktcHJvZHVjdGlvbi1kZWZhdWx0LXJ0ZGIuZmlyZWJhc2Vpby5jb20va21pX3Byb2R1Y3Rpb25fc29ydGluZ19kYXRhLmpzb24=");
 
 
   let sortRecords = JSON.parse(localStorage.getItem(STORAGE_SORT_KEY) || '[]');
   let prodRecords = JSON.parse(localStorage.getItem(STORAGE_PROD_KEY) || '[]');
+  let segmentChanges = [];
+  let segmentActiveByShift = {day:'Standard', night:'Standard'};
+  prodRecords.forEach(r=>['day','night'].forEach(sh=>(r[sh]?.stops||[]).forEach(st=>{if(st.dept==='Chipper / Fiber') st.dept='Production';})));
+  localStorage.setItem(STORAGE_PROD_KEY, JSON.stringify(prodRecords));
 
   const todayStr = new Date().toISOString().split('T')[0];
   document.getElementById('sortDate').value = todayStr;
@@ -872,25 +948,33 @@
     recalcProdForm();
   }
 
+  function renderStopDepartmentSettings() {
+    const list=document.getElementById('stopDepartmentList');
+    if(list) list.textContent=stopDepartments.join(', ');
+    const filter=document.getElementById('stopReportDept');
+    if(filter){const keep=filter.value||'All';filter.innerHTML='<option value="All">All Departments</option>'+stopDepartments.map(d=>`<option>${escapeHtml(d)}</option>`).join('');filter.value=stopDepartments.includes(keep)?keep:'All';}
+  }
+  function addStopDepartment() {
+    const input=document.getElementById('newStopDepartment');
+    const name=input.value.trim();
+    if(!name){alert('Enter a department name.');return;}
+    if(stopDepartments.some(d=>d.toLowerCase()===name.toLowerCase())){alert('This department already exists.');return;}
+    stopDepartments.push(name);stopDepartments.sort((a,b)=>a.localeCompare(b));
+    localStorage.setItem(STOP_DEPTS_KEY,JSON.stringify(stopDepartments));
+    renderStopDepartmentSettings();input.value='';
+    document.querySelectorAll('.st-dept').forEach(sel=>{const opt=document.createElement('option');opt.textContent=name;sel.appendChild(opt);});
+  }
   function addStopRow(shift, data = {}) {
     const tbody = document.getElementById(shift === 'day' ? 'dayStopBody' : 'nightStopBody');
     const tr = document.createElement('tr');
+    const currentDept=data.dept==='Chipper / Fiber'?'Production':(data.dept||'Mechanical');
+    const options=[...new Set([...stopDepartments,currentDept])];
     tr.innerHTML = `
-      <td>
-        <select class="st-dept" onchange="recalcProdForm()">
-          <option ${data.dept==='Mechanical'?'selected':''}>Mechanical</option>
-          <option ${data.dept==='Electrical'?'selected':''}>Electrical</option>
-          <option ${data.dept==='Production'?'selected':''}>Production</option>
-          <option ${data.dept==='Chipper / Fiber'?'selected':''}>Chipper / Fiber</option>
-          <option ${data.dept==='Boiler / Thermal'?'selected':''}>Boiler / Thermal</option>
-          <option ${data.dept==='Planned / Cleaning'?'selected':''}>Planned / Cleaning</option>
-        </select>
-      </td>
+      <td><select class="st-dept" onchange="recalcProdForm()">${options.map(d=>`<option value="${escapeHtml(d)}" ${d===currentDept?'selected':''}>${escapeHtml(d)}</option>`).join('')}</select></td>
       <td><input type="number" min="0" max="12" class="st-hrs" value="${data.hrs || 0}" oninput="recalcProdForm()"></td>
       <td><input type="number" min="0" max="59" class="st-mins" value="${data.mins || 0}" oninput="recalcProdForm()"></td>
-      <td><input type="text" class="st-detail" value="${data.detail || ''}" placeholder="Reason"></td>
-      <td><button class="btn-danger btn-sm" onclick="this.closest('tr').remove(); recalcProdForm(); saveAllDrafts();">✕</button></td>
-    `;
+      <td><input type="text" class="st-detail" value="${escapeHtml(data.detail || '')}" placeholder="Reason"></td>
+      <td><button class="btn-danger btn-sm" onclick="this.closest('tr').remove(); recalcProdForm(); saveAllDrafts();">✕</button></td>`;
     tbody.appendChild(tr);
   }
 
@@ -946,11 +1030,30 @@
     document.getElementById('stripProdStop').textContent = fmtMins(totStop);
     document.getElementById('stripProdRun').textContent = fmtMins(totRun);
     document.getElementById('stripProdEff').textContent = `${totEff.toFixed(1)}%`;
-    return { d, n, totRun, totStop, totEff };
+    const dayGlue=Number(document.getElementById('dayAvgGlue').value)||0;
+    const nightGlue=Number(document.getElementById('nightAvgGlue').value)||0;
+    const glueConsumption=d.boards*dayGlue+n.boards*nightGlue;
+    const glueEl=document.getElementById('stripGlueConsumption');
+    if(glueEl) glueEl.textContent=glueConsumption.toFixed(3)+' kg';
+    return { d, n, totRun, totStop, totEff, dayAvgGlue:dayGlue, nightAvgGlue:nightGlue, glueConsumption };
   }
 
+  function getCurrentSegment() {
+    if(!prodRecords.length) return 'Standard';
+    const latest=[...prodRecords].sort((a,b)=>b.date.localeCompare(a.date))[0];
+    const changes=(latest.segmentChanges||[]).slice().sort((a,b)=>(a.changedAt||'').localeCompare(b.changedAt||''));
+    return changes.length ? changes[changes.length-1].toSegment : (latest.segment||'Standard');
+  }
   function resetProdForm() {
     document.getElementById('editProdId').value = '';
+    segmentChanges = [];
+    const baseSeg = getCurrentSegment();
+    document.getElementById('prodSegment').value=baseSeg;
+    document.getElementById('dayAvgGlue').value='0';
+    document.getElementById('nightAvgGlue').value='0';
+    segmentActiveByShift = {day:baseSeg, night:baseSeg};
+    ['day','night'].forEach(sh=>{ const mode=document.getElementById(sh+'SegmentMode'); if(mode) mode.value='existing'; toggleShiftSegmentFields(sh); });
+    renderSegmentChangeLog();
     localStorage.removeItem(DRAFT_PROD_KEY);
     document.getElementById('dayProdThickBody').innerHTML = '';
     document.getElementById('nightProdThickBody').innerHTML = '';
@@ -959,33 +1062,152 @@
     addProdThickRow('day'); addProdThickRow('night');
   }
 
-  function saveProdRecord() {
-    const date = document.getElementById('prodDate').value;
-    if (!date) { alert('Select Production Date'); return; }
-    const calc = recalcProdForm();
-    const editId = document.getElementById('editProdId').value;
-    const rec = {
-      id: editId || 'prod_' + Date.now(),
-      date,
-      segment: document.getElementById('prodSegment').value || 'Standard',
-      day: calc.d,
-      night: calc.n,
-      totRun: calc.totRun,
-      totStop: calc.totStop,
-      totEff: calc.totEff
-    };
-    if (editId) {
-      const i = prodRecords.findIndex(r => r.id === editId);
-      if (i !== -1) prodRecords[i] = rec;
-    } else {
-      prodRecords.push(rec);
+  function toggleShiftSegmentFields(shift) {
+    const changing = document.getElementById(shift+'SegmentMode').value === 'change';
+    ['SegChangeFields','SegNameField','SegPressField','SegAddField'].forEach(suffix => {
+      const el=document.getElementById(shift+suffix); if(el) el.style.display=changing?'flex':'none';
+    });
+    const label=document.getElementById(shift+'CurrentSegmentLabel');
+    if(label) label.value=segmentActiveByShift[shift] || getCurrentSegment();
+    if(changing) {
+      const dt=document.getElementById(shift+'SegChangeDateTime');
+      if(dt && !dt.value) { const now=new Date(); now.setMinutes(now.getMinutes()-now.getTimezoneOffset()); dt.value=now.toISOString().slice(0,16); }
     }
-    prodRecords.sort((a, b) => b.date.localeCompare(a.date));
-    localStorage.setItem(STORAGE_PROD_KEY, JSON.stringify(prodRecords));
-    localStorage.removeItem(DRAFT_PROD_KEY);
-    pushToCloud();
-    resetProdForm();
-    renderAll();
+  }
+  function recordShiftSegmentChange(shift) {
+    const changedAt=document.getElementById(shift+'SegChangeDateTime').value;
+    const toSegment=document.getElementById(shift+'SegChangeName').value.trim();
+    const presses=Number(document.getElementById(shift+'SegChangePresses').value);
+    const date=document.getElementById('prodDate').value;
+    if(!date || !changedAt || !toSegment || !Number.isFinite(presses) || presses<0) { alert('Enter production date, change date/time, new segment and presses completed before the change.'); return; }
+    if(changedAt.slice(0,10)!==date) { alert('Segment change date must match the Production Date.'); return; }
+    const fromSegment=segmentActiveByShift[shift] || getCurrentSegment();
+    segmentChanges.push({shift,changedAt,fromSegment,toSegment,presses});
+    segmentChanges.sort((a,b)=>a.changedAt.localeCompare(b.changedAt));
+    segmentActiveByShift[shift]=toSegment;
+    document.getElementById(shift+'SegChangeName').value='';
+    document.getElementById(shift+'SegChangePresses').value='';
+    document.getElementById(shift+'SegmentMode').value='existing';
+    toggleShiftSegmentFields(shift);
+    renderSegmentChangeLog(); saveAllDrafts();
+  }
+
+  function renderSegmentChangeLog() {
+    const body = document.getElementById('segmentChangeBody');
+    if (!segmentChanges.length) { body.innerHTML = '<tr><td colspan="6">No segment changes recorded.</td></tr>'; return; }
+    body.innerHTML = segmentChanges.map((x,i)=>`<tr><td>${escapeHtml((x.changedAt||'').replace('T',' '))}</td><td>${x.shift==='day'?'Day':'Night'}</td><td>${escapeHtml(x.fromSegment)}</td><td><strong>${escapeHtml(x.toSegment)}</strong></td><td>${Number(x.presses||0)}</td><td class="no-print"><button class="btn-danger btn-sm" onclick="removeSegmentChange(${i})">✕</button></td></tr>`).join('');
+  }
+  function recordSegmentChange() {
+    const shift = document.getElementById('segChangeShift').value;
+    const changedAt = document.getElementById('segChangeDateTime').value;
+    const toSegment = document.getElementById('segChangeName').value.trim();
+    const presses = Number(document.getElementById('segChangePresses').value);
+    if (!changedAt || !toSegment || !Number.isFinite(presses) || presses < 0) { alert('Enter change date/time, new segment and completed presses.'); return; }
+    const fromSegment = segmentActiveByShift[shift] || document.getElementById('prodSegment').value.trim() || 'Standard';
+    segmentChanges.push({shift, changedAt, fromSegment, toSegment, presses});
+    segmentChanges.sort((a,b)=>a.changedAt.localeCompare(b.changedAt));
+    segmentActiveByShift[shift] = toSegment;
+    document.getElementById('segChangeName').value = '';
+    document.getElementById('segChangePresses').value = '';
+    renderSegmentChangeLog();
+    saveAllDrafts();
+  }
+  function removeSegmentChange(index) {
+    segmentChanges.splice(index,1);
+    segmentActiveByShift = {day:document.getElementById('prodSegment').value.trim()||'Standard', night:document.getElementById('prodSegment').value.trim()||'Standard'};
+    segmentChanges.forEach(x=>segmentActiveByShift[x.shift]=x.toSegment);
+    ['day','night'].forEach(sh=>{ const mode=document.getElementById(sh+'SegmentMode'); if(mode) mode.value='existing'; toggleShiftSegmentFields(sh); });
+    renderSegmentChangeLog(); saveAllDrafts();
+  }
+
+  function saveProdRecord() {
+    const status = document.getElementById('prodSaveStatus');
+    const showStatus = (message, isError=false) => {
+      if (status) { status.textContent = message; status.style.color = isError ? '#b91c1c' : '#166534'; }
+    };
+    try {
+      const dateEl = document.getElementById('prodDate');
+      const date = dateEl ? dateEl.value : '';
+      if (!date) { showStatus('Please select Production Date.', true); alert('Select Production Date'); if(dateEl) dateEl.focus(); return false; }
+
+      const calc = recalcProdForm();
+      for (const sh of ['day','night']) {
+        const closed = segmentChanges.filter(x=>x.shift===sh).reduce((a,x)=>a+Number(x.presses||0),0);
+        const shiftPress = sh === 'day' ? calc.d.press : calc.n.press;
+        if (closed > shiftPress) {
+          const msg=(sh==='day'?'Day':'Night')+' segment-change presses ('+closed+') exceed total shift presses ('+shiftPress+').';
+          showStatus(msg, true); alert(msg); return false;
+        }
+      }
+
+      const editId = document.getElementById('editProdId').value;
+      const rec = {
+        id: editId || 'prod_' + Date.now(), date,
+        segment: document.getElementById('prodSegment').value || 'Standard',
+        segmentChanges: segmentChanges.map(x=>({...x})),
+        dayAvgGlue:calc.dayAvgGlue, nightAvgGlue:calc.nightAvgGlue,
+        glueConsumption:calc.glueConsumption,
+        day:calc.d, night:calc.n,
+        totRun:calc.totRun, totStop:calc.totStop, totEff:calc.totEff
+      };
+      const previous = prodRecords.slice();
+      if (editId) {
+        const i = prodRecords.findIndex(r => r.id === editId);
+        if (i < 0) { showStatus('Record being edited was not found. Refresh and try again.', true); return false; }
+        prodRecords[i] = rec;
+      } else {
+        prodRecords.push(rec);
+      }
+      prodRecords.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+      try {
+        localStorage.setItem(STORAGE_PROD_KEY, JSON.stringify(prodRecords));
+      } catch (storageError) {
+        prodRecords = previous;
+        console.error('Daily production local save failed:', storageError);
+        showStatus('SAVE FAILED: browser storage is unavailable or full. Your entry has not been saved.', true);
+        alert('Could not save on this device. Check browser storage permissions/space and try again.');
+        return false;
+      }
+
+      // The device save is complete. Refreshing reports and cloud sync must not undo it.
+      localStorage.removeItem(DRAFT_PROD_KEY);
+      try { resetProdForm(); } catch (e) { console.error('Form reset error:', e); }
+      try { renderAll(); } catch (e) { console.error('Report refresh error:', e); }
+      try { pushToCloud(); } catch (e) { console.error('Cloud sync start error:', e); }
+      showStatus(editId ? 'Production record updated and saved on this device.' : 'Daily production record saved successfully on this device.');
+      alert(editId ? 'Daily production record updated successfully.' : 'Daily production record saved successfully.');
+      return true;
+    } catch (err) {
+      console.error('Save Daily Production Record failed:', err);
+      showStatus('SAVE ERROR: ' + (err && err.message ? err.message : String(err)), true);
+      alert('Production record could not be saved: ' + (err && err.message ? err.message : String(err)));
+      return false;
+    }
+  }
+
+  function editProdRecord(id) {
+    const rec = prodRecords.find(r => r.id === id);
+    if (!rec) return;
+    document.getElementById('editProdId').value = rec.id;
+    document.getElementById('prodDate').value = rec.date;
+    document.getElementById('prodSegment').value = rec.segment || 'Standard';
+    document.getElementById('dayAvgGlue').value=Number(rec.dayAvgGlue||0);
+    document.getElementById('nightAvgGlue').value=Number(rec.nightAvgGlue||0);
+    segmentChanges = (rec.segmentChanges || []).map(x=>({...x}));
+    segmentActiveByShift = {day:rec.segment || 'Standard', night:rec.segment || 'Standard'};
+    segmentChanges.forEach(x=>segmentActiveByShift[x.shift]=x.toSegment);
+    ['day','night'].forEach(sh=>{ const mode=document.getElementById(sh+'SegmentMode'); if(mode) mode.value='existing'; toggleShiftSegmentFields(sh); });
+    renderSegmentChangeLog();
+    ['day','night'].forEach(shift => {
+      document.getElementById(shift + 'ProdThickBody').innerHTML = '';
+      document.getElementById(shift + 'StopBody').innerHTML = '';
+      ((rec[shift] && rec[shift].thicks) || []).forEach(t => addProdThickRow(shift, t));
+      ((rec[shift] && rec[shift].stops) || []).forEach(s => addStopRow(shift, s));
+      if (!rec[shift] || !rec[shift].thicks || !rec[shift].thicks.length) addProdThickRow(shift);
+    });
+    recalcProdForm();
+    switchTab('tabProduction', document.querySelectorAll('.tab-btn')[1]);
+    window.scrollTo({top:0, behavior:'smooth'});
   }
 
   function deleteProdRecord(id) {
@@ -1000,9 +1222,10 @@
     const filtered = prodRecords.filter(r => !month || r.date.startsWith(month));
     const shiftMins = (parseFloat(document.getElementById('cfgShiftHrs').value) || 12) * 60;
 
-    let run = 0, stop = 0, press = 0, boards = 0;
+    let run = 0, stop = 0, press = 0, boards = 0, totalGlue=0;
     filtered.forEach(r => {
       run += r.totRun; stop += r.totStop;
+      totalGlue += Number(r.glueConsumption ?? ((Number(r.day?.boards||0)*Number(r.dayAvgGlue||0))+(Number(r.night?.boards||0)*Number(r.nightAvgGlue||0))));
       press += (r.day.press + r.night.press);
       boards += (r.day.boards + r.night.boards);
     });
@@ -1013,13 +1236,85 @@
     document.getElementById('kpiSchedTime').textContent = `Out of ${fmtMins(sched)} scheduled`;
     document.getElementById('kpiEff').textContent = `${eff.toFixed(1)}%`;
     document.getElementById('kpiStopTime').textContent = fmtMins(stop);
-    document.getElementById('kpiProdBoards').textContent = boards.toLocaleString();
-    document.getElementById('kpiProdPresses').textContent = `${press.toLocaleString()} Total Presses`;
+
+    // Build thickness totals BEFORE rendering the thickness-wise KPI boxes.
+    // The previous version referenced thickTotals before its declaration, so the
+    // report renderer stopped before showing the cloud-synced 16mm / 17mm rows.
+    const thickTotals = {};
+    const segmentTotals = {};
+    filtered.forEach(r => {
+      ['day','night'].forEach(sh => {
+        const shiftData = r[sh] || {};
+        const runs = Array.isArray(shiftData.thicks) ? shiftData.thicks : [];
+        runs.forEach(t => {
+          const mm = Number(t.thick ?? t.thickness ?? t.thicknessMm ?? 0);
+          if (!(mm > 0)) return;
+          const presses = Number(t.press ?? t.presses ?? 0);
+          const pcs = Number(t.boards ?? (presses * (parseInt(document.getElementById('cfgBoardsPerPress').value) || 25)));
+          const m3 = (mm/1000) * ((parseFloat(document.getElementById('cfgBoardLength').value)||2440)/1000) * ((parseFloat(document.getElementById('cfgBoardWidth').value)||1220)/1000) * pcs;
+          if (!thickTotals[mm]) thickTotals[mm] = {press:0, boards:0, m3:0, glue:0};
+          thickTotals[mm].press += presses;
+          thickTotals[mm].boards += pcs;
+          thickTotals[mm].m3 += m3;
+          const shiftGlueAvg = Number(sh==='day' ? r.dayAvgGlue : r.nightAvgGlue) || 0;
+          thickTotals[mm].glue += pcs * shiftGlueAvg;
+        });
+      });
+    });
+
+    // Production totals are grouped by the segment recorded on each day; a changed segment starts a new group.
+    document.getElementById('kpiMonthlyBoards').textContent = boards.toLocaleString();
+    document.getElementById('kpiGlueConsumption').textContent=totalGlue.toFixed(3)+' kg';
+    const boardsByThickEl=document.getElementById('monthlyBoardsByThickness');
+    const glueByThickEl=document.getElementById('monthlyGlueByThickness');
+    const orderedThickness=Object.entries(thickTotals).sort((a,b)=>Number(a[0])-Number(b[0]));
+    if(boardsByThickEl) boardsByThickEl.innerHTML=orderedThickness.length ? '<strong>Thickness-wise Production</strong><br>'+orderedThickness.map(([th,v])=>`${th} mm: <strong>${v.boards.toLocaleString()}</strong> boards <span style="color:#0f766e;font-weight:700;">| ${v.m3.toFixed(3)} m³</span>`).join('<br>') : 'No thickness-wise production yet.';
+    if(glueByThickEl) glueByThickEl.innerHTML=orderedThickness.length ? '<strong>Monthly Avg Glue / Board</strong><br>'+orderedThickness.map(([th,v])=>`${th} mm: <strong>${(v.boards ? v.glue/v.boards : 0).toFixed(3)} kg</strong> / board`).join('<br>') : 'No thickness-wise glue data yet.';
+    const volumeByThickEl=document.getElementById('monthlyVolumeByThickness');
+    if(volumeByThickEl) volumeByThickEl.innerHTML=orderedThickness.length ? '<strong>Thickness-wise Volume</strong><br>'+orderedThickness.map(([th,v])=>`${th} mm: <strong>${v.m3.toFixed(3)} m³</strong>`).join('<br>') : 'No thickness-wise volume yet.';
+    let monthlyM3 = 0;
+    filtered.forEach(r => {
+      ['day','night'].forEach(sh => {
+        const shiftData = r[sh] || {};
+        (Array.isArray(shiftData.thicks) ? shiftData.thicks : []).forEach(t => {
+          const pcs = Number(t.boards ?? (Number(t.press ?? t.presses ?? 0) * (parseInt(document.getElementById('cfgBoardsPerPress').value) || 25)));
+          const mm = Number(t.thick ?? t.thickness ?? t.thicknessMm ?? 0);
+          if (!(mm > 0)) return;
+          const m3 = (mm/1000) * ((parseFloat(document.getElementById('cfgBoardLength').value)||2440)/1000) * ((parseFloat(document.getElementById('cfgBoardWidth').value)||1220)/1000) * pcs;
+          monthlyM3 += m3;
+        });
+      });
+      const bpp = parseInt(document.getElementById('cfgBoardsPerPress').value) || 25;
+      ['day','night'].forEach(sh => {
+        const shiftPress = Number((r[sh]||{}).press || 0);
+        const events = (r.segmentChanges || []).filter(x=>x.shift===sh).sort((a,b)=>a.changedAt.localeCompare(b.changedAt));
+        let assigned = 0;
+        const shiftM3 = (r[sh].thicks||[]).reduce((sum,t)=>sum+(Number(t.thick||0)/1000)*((parseFloat(document.getElementById('cfgBoardLength').value)||2440)/1000)*((parseFloat(document.getElementById('cfgBoardWidth').value)||1220)/1000)*Number(t.boards||Number(t.press||0)*bpp),0);
+        events.forEach(ev=>{
+          const p = Math.max(0,Number(ev.presses||0)); assigned += p;
+          if (!segmentTotals[ev.fromSegment]) segmentTotals[ev.fromSegment] = {boards:0,presses:0,m3:0};
+          segmentTotals[ev.fromSegment].presses += p; segmentTotals[ev.fromSegment].boards += p*bpp;
+          if(shiftPress>0) segmentTotals[ev.fromSegment].m3 += shiftM3*(p/shiftPress);
+        });
+        const lastSeg = events.length ? events[events.length-1].toSegment : ((r.segment||'Standard').trim()||'Standard');
+        const remaining = Math.max(0,shiftPress-assigned);
+        if (!segmentTotals[lastSeg]) segmentTotals[lastSeg] = {boards:0,presses:0,m3:0};
+        segmentTotals[lastSeg].presses += remaining; segmentTotals[lastSeg].boards += remaining*bpp;
+        if(shiftPress>0) segmentTotals[lastSeg].m3 += shiftM3*(remaining/shiftPress);
+      });
+    });
+    document.getElementById('kpiMonthlyM3').textContent = monthlyM3.toFixed(3) + ' m³';
+    document.getElementById('segmentProductionFront').innerHTML = Object.entries(segmentTotals).length
+      ? Object.entries(segmentTotals).map(([name,v]) => `<div>${name}: <strong>${v.boards.toLocaleString()} Boards</strong> | ${v.presses.toLocaleString()} Presses | ${v.m3.toFixed(3)} m³</div>`).join('')
+      : 'No production recorded.';
+    const mtBody = document.getElementById('monthlyProdThicknessBody');
+    const thicknessRows = Object.entries(thickTotals).sort((a,b)=>Number(a[0])-Number(b[0]));
+    mtBody.innerHTML = thicknessRows.length ? thicknessRows.map(([th,v]) => `<tr><td><strong>${th} mm</strong></td><td>${v.press.toLocaleString()}</td><td class="calc-cell">${v.boards.toLocaleString()}</td><td class="m3-cell">${v.m3.toFixed(3)} m³</td></tr>`).join('') : '<tr><td colspan="4">No production data for selected month.</td></tr>';
 
     document.getElementById('prodLedgerCount').textContent = `${filtered.length} Days Recorded`;
     const body = document.getElementById('prodLedgerBody');
     if (filtered.length === 0) {
-      body.innerHTML = '<tr><td colspan="10">No production records found for selected month.</td></tr>';
+      body.innerHTML = '<tr><td colspan="11">No production records found for selected month.</td></tr>';
     } else {
       body.innerHTML = filtered.map(r => {
         const dTxt = r.day.thicks.map(t => `${t.thick}mm(${t.press}p)`).join(', ');
@@ -1031,15 +1326,89 @@
             <td>${r.night.press}</td>
             <td class="calc-cell">${r.day.press + r.night.press}</td>
             <td><strong>${r.day.boards + r.night.boards}</strong></td>
+            <td>${Number(r.glueConsumption || 0).toFixed(3)} kg</td>
             <td style="text-align:left; font-size:12px;">☀ ${dTxt || '-'}<br>🌙 ${nTxt || '-'}</td>
             <td>${fmtMins(r.totRun)}</td>
             <td style="color:#dc2626;">${fmtMins(r.totStop)}</td>
             <td><span class="badge badge-green">${r.totEff.toFixed(1)}%</span></td>
-            <td class="no-print"><button class="btn-danger btn-sm" onclick="deleteProdRecord('${r.id}')">🗑</button></td>
+            <td class="no-print"><button class="btn-primary btn-sm" onclick="editProdRecord('${r.id}')">✏ Edit</button> <button class="btn-danger btn-sm" onclick="deleteProdRecord('${r.id}')">🗑</button></td>
           </tr>
         `;
       }).join('');
     }
+  }
+
+  function renderProductionSelectionReport() {
+    const ref = document.getElementById('prodReportDate').value || todayStr;
+    const period = document.getElementById('prodReportPeriod').value;
+    const shiftFilter = document.getElementById('prodReportShift').value;
+    const thickFilter = document.getElementById('prodReportThickness').value;
+    const d = new Date(ref+'T12:00:00'); let start=ref,end=ref,label=ref;
+    const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+    if(period==='weekly'){const day=(d.getDay()+6)%7;const a=new Date(d);a.setDate(d.getDate()-day);const b=new Date(a);b.setDate(a.getDate()+6);start=iso(a);end=iso(b);label=start+' to '+end;}
+    if(period==='monthly'){start=ref.slice(0,7)+'-01';end=iso(new Date(d.getFullYear(),d.getMonth()+1,0));label=ref.slice(0,7);}
+    if(period==='annually'){start=d.getFullYear()+'-01-01';end=d.getFullYear()+'-12-31';label=String(d.getFullYear());}
+    const bpp=Number(document.getElementById('cfgBoardsPerPress').value)||25;
+    const L=(Number(document.getElementById('cfgBoardLength').value)||2440)/1000, W=(Number(document.getElementById('cfgBoardWidth').value)||1220)/1000;
+    const rows=[];let totalP=0,totalB=0,totalM=0;const thicknesses=new Set();
+    prodRecords.filter(r=>r.date>=start&&r.date<=end).sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{
+      ['day','night'].filter(sh=>shiftFilter==='all'||sh===shiftFilter).forEach(sh=>{
+        (r[sh].thicks||[]).forEach(t=>{
+          const th=String(Number(t.thick||0)); thicknesses.add(th);
+          if(thickFilter!=='all'&&thickFilter!==th)return;
+          const p=Number(t.press||0),b=Number(t.boards||p*bpp),m=(Number(t.thick||0)/1000)*L*W*b;
+          rows.push({date:r.date,shift:sh==='day'?'Day':'Night',segment:r.segment||'Standard',thick:th,p,b,m});totalP+=p;totalB+=b;totalM+=m;
+        });
+      });
+    });
+    const sel=document.getElementById('prodReportThickness');const old=sel.value;
+    sel.innerHTML='<option value="all">All Thicknesses</option>'+[...thicknesses].sort((a,b)=>Number(a)-Number(b)).map(x=>`<option value="${x}">${x} mm</option>`).join('');
+    sel.value=[...sel.options].some(o=>o.value===old)?old:'all';
+    document.getElementById('prodReportBoards').textContent=totalB.toLocaleString();
+    document.getElementById('prodReportPresses').textContent=totalP.toLocaleString();
+    document.getElementById('prodReportM3').textContent=totalM.toFixed(3)+' m³';
+    document.getElementById('prodReportRange').textContent=label;
+    document.getElementById('prodReportBody').innerHTML=rows.length?rows.map(x=>`<tr><td>${x.date}</td><td>${x.shift}</td><td>${escapeHtml(x.segment)}</td><td>${x.thick} mm</td><td>${x.p}</td><td>${x.b}</td><td>${x.m.toFixed(3)}</td></tr>`).join(''):'<tr><td colspan="7">No production data for this selection.</td></tr>';
+  }
+
+  function renderDepartmentStoppageReport() {
+    const refDate = document.getElementById('stopReportDate').value || todayStr;
+    const period = document.getElementById('stopReportPeriod').value;
+    const dept = document.getElementById('stopReportDept').value;
+    const d = new Date(refDate + 'T12:00:00');
+    let start = refDate, end = refDate, rangeLabel = refDate;
+    if (period === 'weekly') {
+      const day = (d.getDay() + 6) % 7;
+      const monday = new Date(d); monday.setDate(d.getDate() - day);
+      const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+      const iso = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+      start = iso(monday); end = iso(sunday); rangeLabel = `${start} to ${end}`;
+    } else if (period === 'monthly') {
+      start = refDate.slice(0,7) + '-01';
+      const last = new Date(d.getFullYear(), d.getMonth()+1, 0);
+      end = `${last.getFullYear()}-${String(last.getMonth()+1).padStart(2,'0')}-${String(last.getDate()).padStart(2,'0')}`;
+      rangeLabel = refDate.slice(0,7);
+    } else if (period === 'annually') {
+      start = `${d.getFullYear()}-01-01`; end = `${d.getFullYear()}-12-31`; rangeLabel = String(d.getFullYear());
+    }
+    const rows = [];
+    prodRecords.filter(r => r.date >= start && r.date <= end).forEach(r => {
+      ['day','night'].forEach(sh => ((r[sh] && r[sh].stops) || []).forEach(s => {
+        if (dept !== 'All' && s.dept !== dept && !(dept === 'Maintenance' && s.dept === 'Planned / Cleaning')) return;
+        const mins = Number(s.hrs || 0)*60 + Number(s.mins || 0);
+        if (mins > 0 || s.detail) rows.push({date:r.date, shift:sh === 'day' ? 'Day' : 'Night', dept:s.dept === 'Planned / Cleaning' ? 'Maintenance' : s.dept, mins, detail:s.detail || ''});
+      }));
+    });
+    rows.sort((a,b)=>a.date.localeCompare(b.date));
+    const total = rows.reduce((sum,x)=>sum+x.mins,0);
+    document.getElementById('deptStopTotal').textContent = fmtMins(total);
+    document.getElementById('deptStopEntries').textContent = rows.length;
+    document.getElementById('deptStopRange').textContent = rangeLabel;
+    document.getElementById('deptStopReportBody').innerHTML = rows.length ? rows.map(x=>`<tr><td>${x.date}</td><td>${x.shift}</td><td>${x.dept}</td><td>${fmtMins(x.mins)}</td><td style="text-align:left;">${escapeHtml(x.detail)}</td></tr>`).join('') : '<tr><td colspan="5">No stoppage entries for this selection.</td></tr>';
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   }
 
   function exportAllCSV() {
@@ -1061,7 +1430,7 @@
   }
 
   function backupJSON() {
-    const data = { sortRecords, prodRecords };
+    const data = { sortRecords, prodRecords, stopDepartments };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1078,6 +1447,7 @@
         const parsed = JSON.parse(e.target.result);
         if (parsed.sortRecords) sortRecords = parsed.sortRecords;
         if (parsed.prodRecords) prodRecords = parsed.prodRecords;
+        if (Array.isArray(parsed.stopDepartments)) { stopDepartments=[...new Set([...DEFAULT_STOP_DEPTS,...parsed.stopDepartments])]; localStorage.setItem(STOP_DEPTS_KEY,JSON.stringify(stopDepartments)); renderStopDepartmentSettings(); }
         localStorage.setItem(STORAGE_SORT_KEY, JSON.stringify(sortRecords));
         localStorage.setItem(STORAGE_PROD_KEY, JSON.stringify(prodRecords));
         pushToCloud();
@@ -1105,6 +1475,9 @@
       const pDraft = {
         date: document.getElementById('prodDate').value,
         segment: document.getElementById('prodSegment').value,
+        dayAvgGlue:Number(document.getElementById('dayAvgGlue').value)||0,
+        nightAvgGlue:Number(document.getElementById('nightAvgGlue').value)||0,
+        segmentChanges: segmentChanges.map(x=>({...x})),
         day: calc.d,
         night: calc.n
       };
@@ -1130,6 +1503,13 @@
       if (pd && ((pd.day && (pd.day.thicks.length || pd.day.stops.length)) || (pd.night && (pd.night.thicks.length || pd.night.stops.length)))) {
         if (pd.date) document.getElementById('prodDate').value = pd.date;
         if (pd.segment) document.getElementById('prodSegment').value = pd.segment;
+        document.getElementById('dayAvgGlue').value=Number(pd.dayAvgGlue||0);
+        document.getElementById('nightAvgGlue').value=Number(pd.nightAvgGlue||0);
+        segmentChanges = (pd.segmentChanges || []).map(x=>({...x}));
+        segmentActiveByShift = {day:pd.segment||'Standard',night:pd.segment||'Standard'};
+        segmentChanges.forEach(x=>segmentActiveByShift[x.shift]=x.toSegment);
+        ['day','night'].forEach(sh=>{ const mode=document.getElementById(sh+'SegmentMode'); if(mode) mode.value='existing'; toggleShiftSegmentFields(sh); });
+        renderSegmentChangeLog();
         document.getElementById('dayProdThickBody').innerHTML = '';
         document.getElementById('nightProdThickBody').innerHTML = '';
         document.getElementById('dayStopBody').innerHTML = '';
@@ -1143,6 +1523,11 @@
     } catch (e) {}
   }
 
+  ['stopReportDept','stopReportPeriod','stopReportDate'].forEach(id => {
+    document.getElementById(id).addEventListener('change', renderDepartmentStoppageReport);
+  });
+  document.getElementById('stopReportDate').value = todayStr;
+  renderStopDepartmentSettings();
   document.getElementById('prodSortWrap').addEventListener('input', saveAllDrafts);
   document.getElementById('prodSortWrap').addEventListener('change', saveAllDrafts);
 
@@ -1168,6 +1553,14 @@
               ? JSON.parse(cloudData[STORAGE_PROD_KEY])
               : cloudData[STORAGE_PROD_KEY];
             localStorage.setItem(STORAGE_PROD_KEY, JSON.stringify(prodRecords));
+          }
+          prodRecords.forEach(r=>['day','night'].forEach(sh=>(r[sh]?.stops||[]).forEach(st=>{if(st.dept==='Chipper / Fiber') st.dept='Production';})));
+          localStorage.setItem(STORAGE_PROD_KEY,JSON.stringify(prodRecords));
+          renderStopDepartmentSettings();
+          if(!document.getElementById('editProdId').value){
+            const activeSegment=getCurrentSegment();
+            document.getElementById('prodSegment').value=activeSegment;
+            segmentActiveByShift={day:activeSegment,night:activeSegment};
           }
           renderAll();
           statusText.innerText = "Production Cloud Synced";
@@ -1210,16 +1603,178 @@
   function renderAll() {
     renderSortingReports();
     renderProdReports();
+    renderDepartmentStoppageReport();
+    renderProductionSelectionReport();
   }
 
   resetSortForm();
   resetProdForm();
   loadAllDrafts();
+  ['prodReportPeriod','prodReportDate','prodReportShift','prodReportThickness'].forEach(id=>document.getElementById(id).addEventListener('change',renderProductionSelectionReport));
   renderAll();
   pullFromCloud();
+  const saveProdButton = document.getElementById('saveProdRecordBtn');
+  if (saveProdButton) saveProdButton.addEventListener('click', function (event) { event.preventDefault(); saveProdRecord(); });
+
+  function getReportSources(type) {
+    if(type==='combined') return [
+      {title:'SHIFT-WISE SORTING REPORT',el:document.getElementById('tabSorting')},
+      {title:'DAILY PRODUCTION REPORT',el:document.getElementById('productionReportCard')},
+      {title:'DEPARTMENT-WISE STOPPAGE REPORT',el:document.getElementById('departmentStoppageReportCard')}
+    ];
+    if(type==='sorting') return [{title:'SHIFT-WISE SORTING REPORT',el:document.getElementById('tabSorting')}];
+    if(type==='production') return [{title:'DAILY PRODUCTION REPORT',el:document.getElementById('productionReportCard')}];
+    return [{title:'DEPARTMENT-WISE STOPPAGE REPORT',el:document.getElementById('departmentStoppageReportCard')}];
+  }
+  function buildCombinedFrontSummary() {
+    const summary=document.createElement('section');
+    summary.style.cssText='margin:0 0 18px;padding:10px;border:1px solid #94a3b8;background:#f8fafc;';
+    const title=document.createElement('h2');
+    title.textContent='PRODUCTION & PLANT FRONT SUMMARY';
+    title.style.cssText='font-size:16px;background:#dbeafe;color:#12315f;padding:8px;margin:0 0 10px;border-bottom:2px solid #12315f;';
+    summary.appendChild(title);
+    const tab=document.getElementById('tabProduction');
+    if(!tab) return summary;
+    // Include both dashboard KPI rows: operating/stoppage indicators and the
+    // production boards, volume, glue and segment-wise front boxes.
+    const grids=tab.querySelectorAll(':scope > .kpi-grid');
+    grids.forEach((grid,index)=>{
+      const copy=grid.cloneNode(true);
+      copy.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px;width:100%;';
+      copy.querySelectorAll('.no-print,button,input,select,.form-row').forEach(el=>el.remove());
+      copy.querySelectorAll('.kpi-card').forEach(card=>{
+        card.style.cssText+=';display:block;min-width:0;break-inside:avoid;border:1px solid #94a3b8;border-radius:4px;padding:9px;background:#fff;';
+        card.querySelectorAll('.kpi-title').forEach(x=>x.style.cssText+=';font-size:11px;font-weight:700;color:#334155;margin-bottom:5px;');
+        card.querySelectorAll('.kpi-value').forEach(x=>x.style.cssText+=';font-size:19px;font-weight:800;');
+        card.querySelectorAll('#monthlyBoardsByThickness,#monthlyVolumeByThickness,#monthlyGlueByThickness,#segmentProductionFront').forEach(x=>x.style.cssText+=';font-size:11px;line-height:1.6;white-space:normal;');
+      });
+      summary.appendChild(copy);
+    });
+    // Add the full thickness-wise monthly breakdown table below the front boxes.
+    const thicknessCard=tab.querySelector('#monthlyProdThicknessBody')?.closest('.card');
+    if(thicknessCard){
+      const copy=thicknessCard.cloneNode(true);
+      copy.style.cssText='margin:8px 0 0;padding:8px;border:1px solid #94a3b8;background:#fff;';
+      copy.querySelectorAll('table').forEach(t=>{t.style.cssText+=';width:100%;border-collapse:collapse;table-layout:fixed;';t.querySelectorAll('th,td').forEach(c=>c.style.cssText+=';border:1px solid #64748b;padding:5px;font-size:11px;');});
+      summary.appendChild(copy);
+    }
+    return summary;
+  }
+  function buildReportStage(type) {
+    const stage=document.createElement('div');stage.id='printStage';
+    stage.style.cssText='background:#fff;color:#111;padding:18px;font-family:Arial,sans-serif;';
+    const heading=document.createElement('h1');heading.textContent='KMI BOARD PLANT — '+(type==='combined'?'COMBINED DAILY REPORT':type.toUpperCase()+' REPORT');
+    heading.style.cssText='font-size:20px;text-align:center;margin:0 0 8px;border-bottom:2px solid #12315f;padding-bottom:8px;';stage.appendChild(heading);
+    const meta=document.createElement('div');meta.textContent='Report Month: '+(document.getElementById('reportMonth').value||'All Dates')+' | Generated: '+new Date().toLocaleString();meta.style.cssText='font-size:10px;margin-bottom:12px;text-align:right;';stage.appendChild(meta);
+    if(type==='combined') stage.appendChild(buildCombinedFrontSummary());
+    getReportSources(type).forEach(src=>{
+      const section=document.createElement('section');section.style.cssText='margin:0 0 18px;';
+      const h=document.createElement('h2');h.textContent=src.title;h.style.cssText='font-size:15px;background:#e2e8f0;padding:7px;margin:0 0 7px;';section.appendChild(h);
+      const clone=src.el.cloneNode(true);clone.style.display='block';
+      clone.querySelectorAll('.no-print,button,input,select,.form-row').forEach(el=>el.remove());
+      clone.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.borderCollapse='collapse';t.querySelectorAll('th,td').forEach(c=>{c.style.border='1px solid #64748b';c.style.padding='4px';c.style.fontSize='9px';});});
+      section.appendChild(clone);stage.appendChild(section);
+    });
+    return stage;
+  }
+  function printSelectedReport() {
+    const type=document.getElementById('printReportType').value;
+    const stage=buildReportStage(type);document.body.appendChild(stage);document.body.classList.add('print-selected-mode');
+    const clean=()=>{document.body.classList.remove('print-selected-mode');stage.remove();window.removeEventListener('afterprint',clean);};
+    window.addEventListener('afterprint',clean);window.print();setTimeout(clean,2500);
+  }
+  function reportForShare() {
+    const type=document.getElementById('printReportType').value;
+    const stage=buildReportStage(type);
+    stage.style.cssText+='position:fixed;left:0;top:0;width:1800px;max-width:none;z-index:-9999;opacity:0.01;pointer-events:none;box-sizing:border-box;';
+    document.body.appendChild(stage);
+    return {title:type==='combined'?'Combined Report':type==='sorting'?'Sorting Report':type==='production'?'Production Report':'Stoppage Report',stage,text:stage.innerText||stage.textContent||''};
+  }
+  function copyComputedStyles(source, target) {
+    if(source.nodeType!==1 || target.nodeType!==1) return;
+    const cs=getComputedStyle(source);
+    let css='';
+    for(let i=0;i<cs.length;i++){const k=cs[i];css+=k+':'+cs.getPropertyValue(k)+';';}
+    target.setAttribute('style',(target.getAttribute('style')||'')+';'+css);
+    const a=source.children||[],b=target.children||[];
+    for(let i=0;i<Math.min(a.length,b.length);i++) copyComputedStyles(a[i],b[i]);
+  }
+  async function renderSharePages(report) {
+    const source=report.stage;
+    const clone=source.cloneNode(true);
+    clone.style.cssText='background:#fff;color:#111;padding:28px;font-family:Arial,sans-serif;width:1800px;max-width:none;box-sizing:border-box;position:relative;opacity:1;';
+    copyComputedStyles(source,clone);
+    clone.style.width='1800px'; clone.style.maxWidth='none'; clone.style.opacity='1';
+    clone.querySelectorAll('.no-print,button,input,select,.form-row').forEach(el=>el.remove());
+    clone.querySelectorAll('.table-wrap').forEach(el=>{el.style.overflow='visible';el.style.width='100%';});
+    clone.querySelectorAll('table').forEach(t=>{t.style.width='100%';t.style.maxWidth='none';t.style.tableLayout='fixed';t.style.borderCollapse='collapse';t.style.display='table';t.querySelectorAll('thead,tbody,tr').forEach(x=>{x.style.display=x.tagName.toLowerCase()==='tr'?'table-row':x.tagName.toLowerCase()==='thead'?'table-header-group':'table-row-group';});t.querySelectorAll('th,td').forEach(c=>{c.style.display='table-cell';c.style.border='1px solid #475569';c.style.padding='7px 6px';c.style.fontSize='14px';c.style.whiteSpace='normal';c.style.verticalAlign='middle';});});
+    const wrap=document.createElement('div');wrap.style.cssText='position:fixed;left:0;top:0;width:1800px;z-index:2147483000;background:#fff;opacity:1;pointer-events:none;';wrap.appendChild(clone);document.body.appendChild(wrap);
+    try {
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const width=1800, height=Math.max(600,Math.ceil(clone.scrollHeight+56));
+      const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+      const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+      const root=clone.getBoundingClientRect(); const px=v=>parseFloat(v)||0;
+      function box(el){const r=el.getBoundingClientRect();return {x:r.left-root.left,y:r.top-root.top,w:r.width,h:r.height};}
+      function wrapText(text,maxWidth,font){ctx.font=font;const words=String(text||'').replace(/\s+/g,' ').trim().split(' ');const lines=[];let line='';for(const word of words){if(!word)continue;const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);return lines;}
+      function drawText(text,b,cs){if(!text||!String(text).trim()||b.w<2||b.h<2)return;const size=Math.max(8,Math.min(30,px(cs.fontSize)||13));const weight=cs.fontWeight==='bold'||Number(cs.fontWeight)>=600?'bold':'normal';const font=weight+' '+size+'px '+(cs.fontFamily||'Arial');ctx.font=font;ctx.fillStyle=cs.color&&cs.color!=='rgba(0, 0, 0, 0)'?cs.color:'#111';ctx.textBaseline='top';const padL=px(cs.paddingLeft)+2,padR=px(cs.paddingRight)+2,padT=px(cs.paddingTop)+1;const maxW=Math.max(10,b.w-padL-padR);const lines=wrapText(text,maxW,font);const lh=Math.max(size+2,px(cs.lineHeight)||size*1.25);let y=b.y+padT;const align=cs.textAlign||'left';for(const line of lines){let x=b.x+padL;if(align==='center')x=b.x+(b.w-ctx.measureText(line).width)/2;else if(align==='right')x=b.x+b.w-padR-ctx.measureText(line).width;ctx.fillText(line,x,y,Math.max(10,maxW));y+=lh;if(y>b.y+b.h+2)break;}}
+      function walk(el){if(el.nodeType!==1)return;const tag=el.tagName.toLowerCase();const b=box(el);const cs=getComputedStyle(el);if(b.w<=0||b.h<=0)return;const bg=cs.backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent'){ctx.fillStyle=bg;ctx.fillRect(b.x,b.y,b.w,b.h);}if(tag==='table'||tag==='th'||tag==='td'||tag==='tr'||tag==='section'||tag==='h1'||tag==='h2'||tag==='h3'||tag==='div'){const bw=Math.max(0.5,px(cs.borderTopWidth));if(bw&&cs.borderTopStyle!=='none'){ctx.strokeStyle=cs.borderTopColor||'#64748b';ctx.lineWidth=bw;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+b.w,b.y);ctx.stroke();}if(tag==='th'||tag==='td'||tag==='table'){for(const side of ['left','right','bottom']){const cap=side[0].toUpperCase()+side.slice(1),sw=Math.max(0.5,px(cs['border'+cap+'Width']));if(sw&&cs['border'+cap+'Style']!=='none'){ctx.strokeStyle=cs['border'+cap+'Color']||'#64748b';ctx.lineWidth=sw;ctx.beginPath();if(side==='left'){ctx.moveTo(b.x,b.y);ctx.lineTo(b.x,b.y+b.h);}else if(side==='right'){ctx.moveTo(b.x+b.w,b.y);ctx.lineTo(b.x+b.w,b.y+b.h);}else{ctx.moveTo(b.x,b.y+b.h);ctx.lineTo(b.x+b.w,b.y+b.h);}ctx.stroke();}}}}
+        if(tag==='td'||tag==='th'){drawText(el.innerText||el.textContent,b,cs);return;}const direct=Array.from(el.childNodes||[]).filter(n=>n.nodeType===3).map(n=>n.nodeValue).join(' ').trim();if(direct)drawText(direct,b,cs);Array.from(el.children||[]).forEach(walk);}
+      walk(clone);
+      // Split the full rendered report into landscape A4-like image pages.
+      const pageH=1273, blobs=[];
+      for(let y=0,idx=0;y<height;y+=pageH,idx++){
+        const h=Math.min(pageH,height-y);const page=document.createElement('canvas');page.width=width;page.height=h;const pc=page.getContext('2d');pc.fillStyle='#fff';pc.fillRect(0,0,width,h);pc.drawImage(canvas,0,y,width,h,0,0,width,h);
+        const blob=await new Promise(resolve=>page.toBlob(resolve,'image/jpeg',0.96));if(blob)blobs.push(blob);
+      }
+      return blobs;
+    } finally {wrap.remove();}
+  }
+  function jpegBlobBytes(blob){return blob.arrayBuffer().then(buf=>new Uint8Array(buf));}
+  async function makeImagePdf(jpegPages){
+    const enc=new TextEncoder(), chunks=[], offsets=[0];let bytePos=0;const push=(v)=>{const a=typeof v==='string'?enc.encode(v):v;chunks.push(a);bytePos+=a.length;};
+    const pageIds=jpegPages.map((_,i)=>4+i*3);
+    push('%PDF-1.4\n');
+    const obj=(id,body)=>{offsets[id]=bytePos;push(`${id} 0 obj\n${body}\nendobj\n`);};
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2,`<< /Type /Pages /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] /Count ${pageIds.length} >>`);
+    for(let i=0;i<jpegPages.length;i++){
+      const pageId=pageIds[i], imgId=pageId+1, contentId=pageId+2, img=await jpegBlobBytes(jpegPages[i]);
+      obj(pageId,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im${i+1} ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+      offsets[imgId]=bytePos;push(`${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width 1800 /Height 1273 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);push(img);push('\nendstream\nendobj\n');
+      const content=`q\n842 0 0 595 0 0 cm\n/Im${i+1} Do\nQ`;
+      obj(contentId,`<< /Length ${enc.encode(content).length} >>\nstream\n${content}\nendstream`);
+    }
+    const xref=bytePos;push(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);for(let i=1;i<offsets.length;i++)push(offsets[i] ? String(offsets[i]).padStart(10,'0')+' 00000 n \n' : '0000000000 00000 f \n');push(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    return new Blob(chunks,{type:'application/pdf'});
+  }
+  async function makeShareFile(kind, report) {
+    const pages=await renderSharePages(report);
+    if(kind==='jpeg') return pages;
+    return await makeImagePdf(pages);
+  }
+  async function shareReport(kind) {
+    const report=reportForShare();
+    let output;try{output=await makeShareFile(kind,report);}finally{report.stage.remove();}
+    if(!output || (Array.isArray(output)&&!output.length)){alert('Could not create report pages in this browser.');return;}
+    const title=report.title, base=`KMI_${title.replace(/\s+/g,'_')}`;
+    const msg=`KMI Board Plant — ${title} (${document.getElementById('reportMonth').value||'All dates'})`;
+    const files=kind==='jpeg' ? output.map((blob,i)=>new File([blob],`${base}_Page_${i+1}.jpg`,{type:'image/jpeg'})) : [new File([output],`${base}.pdf`,{type:'application/pdf'})];
+    if(navigator.share && navigator.canShare && navigator.canShare({files})){
+      try{await navigator.share({title,text:msg,files});return;}catch(e){if(e.name==='AbortError')return;}
+    }
+    for(const file of files){const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+    window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+    alert(`Report created in ${files.length} file(s). Attach all ${kind==='jpeg'?'JPG pages':'PDF'} in WhatsApp.`);
+  }
+
 </script>
 <style>
 @media print {
+  body.print-selected-mode > *:not(#printStage) { display:none !important; }
+  #printStage { display:block !important; width:100%; color:#000; }
+  #printStage .no-print, #printStage button { display:none !important; }
+
   @page { size: A4 landscape; margin: 6mm; }
   html, body, .container, .card, .table-wrap, table {
     width: 100% !important;
@@ -1249,34 +1804,7 @@
 </style>
 
 <script>
-(function() {
-  const bg = document.querySelector(".btn-group");
-  if (bg && !document.getElementById("waShareBtn")) {
-    const btn = document.createElement("button");
-    btn.id = "waShareBtn";
-    btn.type = "button";
-    btn.innerText = "📲 Share WhatsApp";
-    btn.style.cssText = "background:#25D366; color:#ffffff;";
-    btn.onclick = function() {
-      const m = document.getElementById("reportMonth")?.value || "All";
-      const sBds = document.getElementById("kpiSortBoards")?.innerText || "0";
-      const sM3 = document.getElementById("kpiSortM3")?.innerText || "0";
-      const aPct = document.getElementById("kpiSortAGradePct")?.innerText || "0%";
-      const burst = document.getElementById("kpiSortBurst")?.innerText || "0";
-      const pBds = document.getElementById("kpiProdBoards")?.innerText || "0";
-      const eff = document.getElementById("kpiEff")?.innerText || "0%";
-      const stop = document.getElementById("kpiStopTime")?.innerText || "0h";
-      const msg = `*🏭 KMI BOARD PLANT — PRODUCTION & SORTING REPORT*\n` +
-                  `📅 Month: *${m}*\n` +
-                  `🪵 Sorted Boards: *${sBds}* (${sM3})\n` +
-                  `✅ A-Grade %: *${aPct}* | ❌ Burst: *${burst}*\n` +
-                  `⚙ Press Boards: *${pBds}*\n` +
-                  `⚡ Running Eff: *${eff}* | ⏱ Stoppage: *${stop}*`;
-     window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
-    };
-    bg.appendChild(btn);
-  }
-})();
+(function(){const bg=document.querySelector('.btn-group');if(!bg)return;let sel=document.getElementById('waShareFormat');if(!sel){sel=document.createElement('select');sel.id='waShareFormat';sel.style.cssText='padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-weight:600;';sel.innerHTML='<option value="jpeg">JPEG</option><option value="pdf">PDF</option>';bg.appendChild(sel);}let b=document.getElementById('waShareBtn');if(!b){b=document.createElement('button');b.id='waShareBtn';b.type='button';b.className='btn-success';b.textContent='📲 WhatsApp Share';bg.appendChild(b);}b.onclick=()=>shareReport(sel.value);})();
 </script>
 
 </body>
